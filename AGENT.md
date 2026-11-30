@@ -6,14 +6,19 @@
 
 ## 📌 1. Monorepo Structure & Services
 
-| Module / Directory | Role | Tech Stack |
-|---|---|---|
-| `mortgagesurprise/` | Core banking backend (mortgages, microloans, scenarios, PDF export, A/B tests, audit) + QA test suite | Java 25, Spring Boot 4.1.2, Kotlin 2.3.0 (tests), Flyway, OpenTelemetry |
-| `frontend/` | Single-page web application (calculators, bank offers, scenarios, profile, admin panel) | React 19, TypeScript 5.7, Vite, Tailwind CSS |
-| `credit_scoring_service/` | Microservice evaluating loan applications against configurable scoring rules (age, city, country, gender) | Java 25, Spring Boot |
-| `banksimulator/` | Microservice simulating external bank blacklist & trust-score verification | Java 25, Spring Boot |
-| `common-lib/` | Shared DTO contracts (`com.surprise.common.dto.scoring.*`, `com.surprise.common.dto.simulator.*`) | Java 25 |
-| `grafana/`, `prometheus.yml`, `loki.yaml`, `tempo.yaml` | Observability stack (metrics, logs, distributed traces) | Prometheus, Loki, Tempo, Grafana |
+| Module / Directory | Role | Tech Stack | Spec |
+|---|---|---|---|
+| `mortgagesurprise/` | Core banking backend (mortgages, microloans, scenarios, PDF export, A/B tests, audit) + QA test suite | Java 25, Spring Boot 4.1.2, Kotlin 2.3.0 (tests), Flyway, OpenTelemetry | [mortgagesurprise/AGENT.md](mortgagesurprise/AGENT.md) |
+| `frontend/` | Single-page web application (calculators, bank offers, scenarios, profile, admin panel) | React 19, TypeScript 5.7, Vite, Tailwind CSS | — |
+| `credit_scoring_service/` | Microservice evaluating loan applications against configurable scoring rules (age, city, country, gender) | Java 25, Spring Boot | — |
+| `banksimulator/` | Microservice simulating external bank blacklist & trust-score verification (port `8082`) | Java 25, Spring Boot 4.2.0, Flyway | [banksimulator/AGENT.md](banksimulator/AGENT.md) |
+| `common-lib/` | Shared DTO contracts (`com.surprise.common.dto.scoring.*`, `com.surprise.common.dto.simulator.*`) | Java 25 | [common-lib/AGENT.md](common-lib/AGENT.md) |
+| `grafana/`, `prometheus.yml`, `loki.yaml`, `tempo.yaml` | Observability stack (metrics, logs, distributed traces) | Prometheus, Loki, Tempo, Grafana | — |
+
+### Inter-Service Communication & Database Isolation
+- **Shared PostgreSQL, Isolated Schemas** (in `docker-compose.yml`): `banksimulator` uses `currentSchema=banksimulator`, `credit_scoring_service` uses `currentSchema=credit_scoring`.
+- **`mortgagesurprise` → `banksimulator`**: OpenFeign clients (`BankSimulatorBlacklistClient`, `BankSimulatorSubjectClient`, `BankSimulatorTrustEventClient`) configured via `${bank.simulator.url}` (default port `8082`).
+- **Shared DTO Rule**: Always modify shared request/response records and enums in `common-lib/` (never duplicate them in `mortgagesurprise/` or `banksimulator/`).
 
 Infrastructure services in `docker-compose.yml` / `docker-compose.e2e.yml`:
 - **PostgreSQL 17**, **MongoDB 7.0**, **Redis 7**, **RabbitMQ 3**, **Mailpit** (SMTP/UI test inbox).
@@ -69,6 +74,12 @@ cd mortgagesurprise
 .\gradlew.bat integrationTest   # Testcontainers integration tests (@Tag("integration"))
 .\gradlew.bat uiTest            # Selenide UI tests (@Tag("ui")) via docker-compose.e2e.yml
 .\gradlew.bat uiTest -Dui.base.url=http://localhost:5173  # Against local Vite dev server
+```
+
+### BankSimulator Tests (`banksimulator/`)
+```powershell
+cd banksimulator
+.\gradlew.bat test              # Unit + Testcontainers PostgreSQL integration tests
 ```
 
 ### Frontend Typecheck & Build (`frontend/`)

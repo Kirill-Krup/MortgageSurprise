@@ -129,10 +129,15 @@ flowchart TD
 
 ```
 MortgageSurprise/
-├── docker-compose.yml              # Оркестрация 11 контейнеров экосистемы
+├── AGENT.md                        # Карта монорепозитория и гайд для ИИ-агентов
+├── docker-compose.yml              # Оркестрация контейнеров экосистемы
+├── docker-compose.e2e.yml          # E2E окружение для UI-тестов (Selenide)
 ├── loki.yaml                       # Конфигурация Grafana Loki
 ├── tempo.yaml                      # Конфигурация Grafana Tempo
 ├── grafana/                        # Провижининг дашбордов и источников данных Grafana
+├── common-lib/                     # Общие DTO-контракты (simulator.*, scoring.*) + AGENT.md
+├── banksimulator/                  # Микросервис чёрного списка и trust-score (:8082) + AGENT.md
+├── credit_scoring_service/         # Микросервис скоринга кредитных заявок
 ├── frontend/                       # Клиентское приложение (React 19 + TypeScript + Vite)
 │   ├── src/
 │   │   ├── api/                    # Axios-клиент, перехватчики токенов, API-сервисы
@@ -142,8 +147,9 @@ MortgageSurprise/
 │   │   └── types/                  # TypeScript интерфейсы DTO
 │   ├── nginx.conf                  # Nginx Reverse Proxy конфигурация для продакшна
 │   └── Dockerfile                  # Multi-stage сборка Node 22 -> Nginx Alpine
-└── mortgagesurprise/               # Spring Boot приложение (Java 25)
+└── mortgagesurprise/               # Основной Spring Boot бэкенд (Java 25) + AGENT.md
     ├── src/main/java/com/surprise/mortgagesurprise/
+    │   ├── client/                 # OpenFeign клиенты (banksimulator, scoring)
     │   ├── config/                 # Security, Redis, RabbitMQ, OpenTelemetry
     │   ├── controller/             # REST API: Auth, Calculator, BankOffers, Scenarios
     │   ├── dto/                    # Запросы и ответы API
@@ -155,11 +161,17 @@ MortgageSurprise/
     │   ├── security/               # JwtProvider, JwtFilter, CustomUserDetailsService
     │   └── service/                # Сервисный слой, ядро расчетов, генерация PDF
     ├── src/main/resources/
-    │   ├── db/migration/           # Flyway миграции (V1__init, V2.. V4__seed_admin)
+    │   ├── db/migration/           # Flyway миграции
     │   ├── application.yaml        # Конфигурация профилей, баз, брокеров, метрик
     │   └── logback-spring.xml      # Конфигурация структурированного логирования
     └── Dockerfile                  # Легковесный Eclipse Temurin JRE 25 Alpine
 ```
+
+### 🤖 Спецификации для ИИ-агентов
+- [AGENT.md](AGENT.md) — обзор монорепозитория, схемы БД, общие правила и команды.
+- [mortgagesurprise/AGENT.md](mortgagesurprise/AGENT.md) — архитектура основного бэкенда, формулы расчетов, RBAC, эндпоинты и интеграции.
+- [banksimulator/AGENT.md](banksimulator/AGENT.md) — спецификация `banksimulator` (скоринг доверия, HMAC-хэширование, идемпотентность событий, API).
+- [common-lib/AGENT.md](common-lib/AGENT.md) — общие DTO-контракты и правила их изменения.
 
 ---
 
@@ -205,7 +217,8 @@ docker compose ps
 | Сервис | Порт | URL / Точка входа | Описание |
 |---|---|---|---|
 | **Frontend** | `3000`, `80` | [http://localhost:3000](http://localhost:3000) | Веб-интерфейс приложения |
-| **Backend REST API** | `8080` | [http://localhost:8080](http://localhost:8080) | Spring Boot REST API |
+| **Backend REST API** | `8080` | [http://localhost:8080](http://localhost:8080) | Spring Boot REST API (`mortgagesurprise`) |
+| **BankSimulator API** | `8082` | [http://localhost:8082](http://localhost:8082) | Симулятор чёрного списка и trust-score (`banksimulator`) |
 | **Mailpit Web UI** | `8025` | [http://localhost:8025](http://localhost:8025) | Просмотр отправленных писем (Magic Link, верификация) |
 | **Mailpit SMTP** | `1025` | `localhost:1025` | Внутренний SMTP сервер |
 | **RabbitMQ Management** | `15672` | [http://localhost:15672](http://localhost:15672) | Панель управления брокером RabbitMQ |
@@ -333,7 +346,12 @@ npm run dev
 
 ### 4. Запуск тестов
 ```bash
+# Основной бэкенд (unit + integration)
 cd mortgagesurprise
+./gradlew test
+
+# Микросервис banksimulator (unit + Testcontainers PostgreSQL)
+cd ../banksimulator
 ./gradlew test
 ```
 Все тесты (юнит-тесты расчетного ядра, интеграционные тесты безопасности, RabbitMQ и Rate Limiter) выполняются автоматически на изолированных контекстах.
