@@ -110,6 +110,12 @@ Package: `com.surprise.mortgagesurprise.calculator.util.MicroloanPurposeClassifi
 - Topic Exchange: `mortgage.exchange`.
 - Routing: Rate change events trigger batch scenario recalculations; user events trigger asynchronous notification emails via Mailpit.
 
+### 3.5. External Microservice Integrations (`banksimulator` & `common-lib`)
+- **Shared Contracts**: Uses `com.surprise:common-lib` (`com.surprise.common.dto.simulator.*` and `com.surprise.common.dto.scoring.*`) — see [../common-lib/AGENT.md](../common-lib/AGENT.md).
+- **`banksimulator` Integration** (see [../banksimulator/AGENT.md](../banksimulator/AGENT.md)):
+  - OpenFeign clients (`com.surprise.mortgagesurprise.client`): `BankSimulatorBlacklistClient`, `BankSimulatorSubjectClient`, `BankSimulatorTrustEventClient` targeting `${bank.simulator.url}`.
+  - Orchestrated by `BankSimulatorIntegrationService` (`checkBlacklist`, `ensureSubjectCreatedForFirstMicroloan`, `recordMicroloanRepayment`).
+
 ---
 
 ## 🔐 4. Role-Based Access Control (RBAC) & Security
