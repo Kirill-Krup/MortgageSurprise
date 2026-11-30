@@ -35,6 +35,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springframework.amqp:spring-rabbit-stream")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.flywaydb:flyway-core")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	implementation("org.springframework.cloud:spring-cloud-starter-openfeign:5.0.3")
     implementation("io.jsonwebtoken:jjwt-api:0.12.6")
@@ -83,20 +84,6 @@ dependencies {
 tasks.withType<Test> {
 	useJUnitPlatform()
 }
-tasks.withType<Test>().configureEach {
-    useJUnitPlatform()
-    filter {
-        excludeTestsMatching("com.surprise.mortgagesurprise.qa.*")
-        excludeTestsMatching("com.surprise.mortgagesurprise.qa.**")
-    }
-    exclude("com/surprise/mortgagesurprise/qa/**")
-    testLogging {
-        events("failed")
-        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
-        showExceptions = true
-        showStackTraces = true
-    }
-}
 
 tasks.register<Test>("unitTest") {
     description = "Runs unit tests."
@@ -115,5 +102,14 @@ tasks.register<Test>("integrationTest") {
     classpath = sourceSets["test"].runtimeClasspath
     useJUnitPlatform {
         includeTags("integration")
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showExceptions = true
+        showStackTraces = true
     }
 }

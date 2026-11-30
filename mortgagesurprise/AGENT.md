@@ -195,14 +195,35 @@ Configured in `SecurityConfig.java`, enforced at both filter chain and method/co
 docker compose up -d --build
 ```
 
-### Backend Unit & Integration Tests:
-```bash
-cd mortgagesurprise
-.\gradlew.bat test
-```
+### Backend & QA Tests (`mortgagesurprise/`):
+- **Unit + Integration (excludes `@Tag("ui")`)**:
+  ```powershell
+  cd mortgagesurprise
+  .\gradlew.bat test
+  ```
+- **Unit Tests Only** (excludes `integration` and `ui` tags):
+  ```powershell
+  .\gradlew.bat unitTest
+  ```
+- **Integration Tests** (`@Tag("integration")`, Testcontainers):
+  ```powershell
+  .\gradlew.bat integrationTest
+  ```
+- **UI Tests** (`@Tag("ui")`, Selenide + Allure + `docker-compose.e2e.yml`):
+  ```powershell
+  .\gradlew.bat uiTest
+  # Or against an already running local frontend:
+  .\gradlew.bat uiTest -Dui.base.url=http://localhost:5173
+  ```
+
+### QA Test Structure (`src/test/kotlin/com/surprise/mortgagesurprise/qa/`):
+- `util/BaseUiTest.kt` & `util/StateCleanerUtil.kt`: Testcontainers `ComposeContainer` lifecycle (`../docker-compose.e2e.yml`), Selenide/Allure setup, and per-test cleanup of PostgreSQL, MongoDB, Redis, RabbitMQ, and Mailpit.
+- `config/TestConfig.kt`: Dynamic `uiBaseUrl` (from `ui.base.url` system property) and WireMock `baseUrl`.
+- `pages/`: Page Objects (e.g. `MortgageCalculatorPage.kt`) using `data-testid` selectors.
+- `tests/`: UI tests (`MortgageCalculatorUiTest.kt`, `CalculatorValidationUiTest.kt`) extending `BaseUiTest`, and WireMock API tests (`MortgageCalculationApiTest.kt`, `AbTestApiTest.kt`, `ExternalRatesWireMockTest.kt`).
 
 ### Standalone Spring Boot JAR Build:
-```bash
+```powershell
 cd mortgagesurprise
 .\gradlew.bat bootJar -x test
 ```
