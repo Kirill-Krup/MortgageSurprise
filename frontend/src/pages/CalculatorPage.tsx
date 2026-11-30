@@ -418,6 +418,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
                     <button
                       key={cfg.code}
                       type="button"
+                      data-testid={`currency-btn-${cfg.code}`}
                       onClick={() => handleCurrencyChange(cfg.code)}
                       className={`py-2 px-1 rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center ${
                         isSelected
@@ -464,6 +465,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
                 <div className="relative">
                   <input
                     type="number"
+                    data-testid="property-price-input"
                     min="1000"
                     step={currency === 'USD' || currency === 'EUR' ? '5000' : '50000'}
                     value={propertyPrice}
@@ -502,6 +504,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
                   <div className="col-span-2 relative">
                     <input
                       type="number"
+                      data-testid="down-payment-input"
                       min="0"
                       step={currency === 'USD' || currency === 'EUR' ? '2000' : '20000'}
                       value={downPayment}
@@ -515,6 +518,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
                   <div className="relative">
                     <input
                       type="number"
+                      data-testid="down-payment-percent-input"
                       min="0"
                       max="90"
                       value={downPaymentPercent}
@@ -547,6 +551,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
                   <div className="relative">
                     <input
                       type="number"
+                      data-testid="term-years-input"
                       min="1"
                       max="30"
                       value={termYears}
@@ -566,6 +571,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
                   <div className="relative">
                     <input
                       type="number"
+                      data-testid="annual-rate-input"
                       step="0.1"
                       min="0.1"
                       max="40"
@@ -588,6 +594,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
                 <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-950 rounded-xl border border-transparent dark:border-slate-800 text-xs font-semibold">
                   <button
                     type="button"
+                    data-testid="payment-type-annuity"
                     onClick={() => setPaymentType('ANNUITY')}
                     className={`py-2 rounded-lg transition-all cursor-pointer ${
                       paymentType === 'ANNUITY'
@@ -599,6 +606,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
                   </button>
                   <button
                     type="button"
+                    data-testid="payment-type-differentiated"
                     onClick={() => setPaymentType('DIFFERENTIATED')}
                     className={`py-2 rounded-lg transition-all cursor-pointer ${
                       paymentType === 'DIFFERENTIATED'
@@ -664,6 +672,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
               {/* Submit calculate */}
               <button
                 type="button"
+                data-testid="calculate-button"
                 onClick={() => calculateMortgage({ audit: true })}
                 disabled={loading || user?.role === 'ROLE_ADMIN'}
                 style={getButtonColorStyle(mortgageCalcBtnVariant)}
@@ -684,7 +693,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
         {/* Right Column: Results Summary & Payment Schedule */}
         <div className="lg:col-span-7 space-y-6">
           {error && (
-            <div className="p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-2xl text-red-700 dark:text-red-300 text-sm flex items-start gap-3">
+            <div data-testid="calculation-error" className="p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-2xl text-red-700 dark:text-red-300 text-sm flex items-start gap-3">
               <AlertCircle size={20} className="shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -692,18 +701,18 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
 
           {/* Results Summary Cards */}
           {result && (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 shadow-xs border border-slate-200 dark:border-slate-800 transition-colors">
+            <div data-testid="calculation-result" className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 shadow-xs border border-slate-200 dark:border-slate-800 transition-colors">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 dark:border-slate-800 gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-slate-400 dark:text-slate-400 uppercase tracking-wider">
                       {t('financialResult')} &bull; {t('monthlyPayment')}
                     </span>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                    <span data-testid="result-currency-badge" className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                       {result.currency || currency}
                     </span>
                   </div>
-                  <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-1">
+                  <div data-testid="monthly-payment-value" className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-1">
                     {paymentType === 'ANNUITY' ? (
                       formatCurrency(result.monthlyPayment, result.currency || currency)
                     ) : (
