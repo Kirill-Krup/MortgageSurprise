@@ -85,19 +85,13 @@ tasks.withType<Test> {
 	useJUnitPlatform()
 }
 
-tasks.named<Test>("test") {
-    useJUnitPlatform {
-        excludeTags("ui")
-    }
-}
-
 tasks.register<Test>("unitTest") {
     description = "Runs unit tests."
     group = "verification"
     testClassesDirs = sourceSets["test"].output.classesDirs
     classpath = sourceSets["test"].runtimeClasspath
     useJUnitPlatform {
-        excludeTags("integration", "ui")
+        excludeTags("integration")
     }
 }
 
@@ -109,19 +103,6 @@ tasks.register<Test>("integrationTest") {
     useJUnitPlatform {
         includeTags("integration")
     }
-}
-
-tasks.register<Test>("uiTest") {
-    description = "Runs UI tests with Selenide and Testcontainers."
-    group = "verification"
-    testClassesDirs = sourceSets["test"].output.classesDirs
-    classpath = sourceSets["test"].runtimeClasspath
-    useJUnitPlatform {
-        includeTags("ui")
-    }
-    systemProperty("ui.base.url", System.getProperty("ui.base.url", ""))
-    systemProperty("selenide.headless", System.getProperty("selenide.headless", "true"))
-    systemProperty("selenide.browser", System.getProperty("selenide.browser", "chrome"))
 }
 
 tasks.withType<Test>().configureEach {
