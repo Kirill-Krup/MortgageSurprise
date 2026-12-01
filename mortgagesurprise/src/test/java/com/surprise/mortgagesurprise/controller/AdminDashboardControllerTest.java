@@ -78,7 +78,8 @@ class AdminDashboardControllerTest {
         );
         when(adminDashboardService.updateUserStatus(userId, false)).thenReturn(blockedDto);
 
-        ResponseEntity<AdminUserDto> response = controller.updateUserStatus(userId, Map.of("enabled", false));
+        ResponseEntity<AdminUserDto> response = controller.updateUserStatus(
+                userId, new AdminDashboardController.UpdateUserStatusRequest(false));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();

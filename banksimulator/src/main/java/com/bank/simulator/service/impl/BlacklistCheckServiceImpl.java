@@ -52,10 +52,11 @@ public class BlacklistCheckServiceImpl implements BlacklistCheckService {
     }
 
     private BlacklistCheckResponse buildCleanResponse() {
+        int defaultScore = trustProperties.defaultInitialScore();
         return BlacklistCheckResponse.builder()
-                .blacklisted(false)
-                .trustScore(trustProperties.defaultInitialScore())
-                .riskLevel(RiskLevel.LOW)
+                .blacklisted(defaultScore < trustProperties.blacklistThreshold())
+                .trustScore(defaultScore)
+                .riskLevel(trustProperties.calculateRiskLevel(defaultScore, false))
                 .hardBlock(false)
                 .reasons(Collections.emptyList())
                 .build();

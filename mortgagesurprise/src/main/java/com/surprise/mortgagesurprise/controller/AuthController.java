@@ -11,6 +11,7 @@ import com.surprise.mortgagesurprise.service.impl.MagicLinkService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -28,17 +29,20 @@ public class AuthController {
     private final MagicLinkService magicLinkService;
     private final OAuth2CodeStore oAuth2CodeStore;
 
+    @Value("${app.security.cookie-secure:false}")
+    private boolean cookieSecure;
+
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
         AuthResponse authResponse = authService.register(request);
-        setAuthCookies(response, authResponse);
+        setAuthCookies(response, authResponse, cookieSecure);
         return ResponseEntity.status(HttpStatus.CREATED).body(authResponse);
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         AuthResponse authResponse = authService.login(request);
-        setAuthCookies(response, authResponse);
+        setAuthCookies(response, authResponse, cookieSecure);
         return ResponseEntity.ok(authResponse);
     }
 
@@ -49,7 +53,7 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var authResponse = authAdapter.refresh(request, refreshTokenCookie);
-        setAuthCookies(response, authResponse);
+        setAuthCookies(response, authResponse, cookieSecure);
         return ResponseEntity.ok(authResponse);
     }
 
@@ -73,7 +77,7 @@ public class AuthController {
             HttpServletResponse response
     ) {
         AuthResponse authResponse = authService.createAuthResponse(magicLinkService.consume(request.token()));
-        setAuthCookies(response, authResponse);
+        setAuthCookies(response, authResponse, cookieSecure);
         return ResponseEntity.ok(authResponse);
     }
 
@@ -84,7 +88,7 @@ public class AuthController {
     ) {
         AuthResponse authResponse = oAuth2CodeStore.consume(request.code())
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_OAUTH2_CODE));
-        setAuthCookies(response, authResponse);
+        setAuthCookies(response, authResponse, cookieSecure);
         return ResponseEntity.ok(authResponse);
     }
 
@@ -96,7 +100,7 @@ public class AuthController {
             HttpServletResponse response
     ) {
         authAdapter.logout(userDetails, request, refreshTokenCookie);
-        clearAuthCookies(response);
+        clearAuthCookies(response, cookieSecure);
         return ResponseEntity.noContent().build();
     }
 }

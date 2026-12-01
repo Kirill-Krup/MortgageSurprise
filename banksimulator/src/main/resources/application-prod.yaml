@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+trust:
+  hmac-secret: ${DOC_HMAC_SECRET}
+
+app:
+  security:
+    admin-password: ${ADMIN_PASSWORD}

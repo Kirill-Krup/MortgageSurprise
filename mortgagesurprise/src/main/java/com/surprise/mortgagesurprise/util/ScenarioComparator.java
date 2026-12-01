@@ -26,12 +26,12 @@ public class ScenarioComparator {
                 .toList();
 
         var lowestPaymentId = scenarios.stream()
-                .min(Comparator.comparing(CalculationScenario::getMonthlyPayment))
+                .min(Comparator.comparing(CalculationScenario::getMonthlyPayment, Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(CalculationScenario::getId)
                 .orElse(null);
 
         var lowestInterestId = scenarios.stream()
-                .min(Comparator.comparing(CalculationScenario::getTotalInterest))
+                .min(Comparator.comparing(CalculationScenario::getTotalInterest, Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(CalculationScenario::getId)
                 .orElse(null);
 

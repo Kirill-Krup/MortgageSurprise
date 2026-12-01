@@ -19,8 +19,12 @@ public class RabbitMQConfig {
     public static final String RATE_CHANGED_DLQ_ROUTING_KEY = "mortgage.rate.changed.dead";
     public static final String EMAIL_NOTIFICATION_QUEUE = "mortgage.email.notification.queue";
     public static final String EMAIL_NOTIFICATION_ROUTING_KEY = "mortgage.email.notification";
+    public static final String EMAIL_NOTIFICATION_DLQ = "mortgage.email.notification.dlq";
+    public static final String EMAIL_NOTIFICATION_DLQ_ROUTING_KEY = "mortgage.email.notification.dead";
     public static final String PDF_EXPORT_QUEUE = "mortgage.pdf.queue";
     public static final String PDF_EXPORT_ROUTING_KEY = "mortgage.pdf.export";
+    public static final String PDF_EXPORT_DLQ = "mortgage.pdf.dlq";
+    public static final String PDF_EXPORT_DLQ_ROUTING_KEY = "mortgage.pdf.export.dead";
 
     @Bean
     public TopicExchange mortgageExchange() {
@@ -37,7 +41,10 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue emailNotificationQueue() {
-        return QueueBuilder.durable(EMAIL_NOTIFICATION_QUEUE).build();
+        return QueueBuilder.durable(EMAIL_NOTIFICATION_QUEUE)
+                .deadLetterExchange(DEAD_LETTER_EXCHANGE)
+                .deadLetterRoutingKey(EMAIL_NOTIFICATION_DLQ_ROUTING_KEY)
+                .build();
     }
 
     @Bean
@@ -57,7 +64,10 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue pdfExportQueue() {
-        return QueueBuilder.durable(PDF_EXPORT_QUEUE).build();
+        return QueueBuilder.durable(PDF_EXPORT_QUEUE)
+                .deadLetterExchange(DEAD_LETTER_EXCHANGE)
+                .deadLetterRoutingKey(PDF_EXPORT_DLQ_ROUTING_KEY)
+                .build();
     }
 
     @Bean
@@ -75,6 +85,26 @@ public class RabbitMQConfig {
     @Bean
     public Binding rateChangedDlqBinding(Queue rateChangedDlq, DirectExchange deadLetterExchange) {
         return BindingBuilder.bind(rateChangedDlq).to(deadLetterExchange).with(RATE_CHANGED_DLQ_ROUTING_KEY);
+    }
+
+    @Bean
+    public Queue emailNotificationDlq() {
+        return QueueBuilder.durable(EMAIL_NOTIFICATION_DLQ).build();
+    }
+
+    @Bean
+    public Binding emailNotificationDlqBinding(Queue emailNotificationDlq, DirectExchange deadLetterExchange) {
+        return BindingBuilder.bind(emailNotificationDlq).to(deadLetterExchange).with(EMAIL_NOTIFICATION_DLQ_ROUTING_KEY);
+    }
+
+    @Bean
+    public Queue pdfExportDlq() {
+        return QueueBuilder.durable(PDF_EXPORT_DLQ).build();
+    }
+
+    @Bean
+    public Binding pdfExportDlqBinding(Queue pdfExportDlq, DirectExchange deadLetterExchange) {
+        return BindingBuilder.bind(pdfExportDlq).to(deadLetterExchange).with(PDF_EXPORT_DLQ_ROUTING_KEY);
     }
 
     @Bean

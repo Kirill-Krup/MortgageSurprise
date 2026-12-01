@@ -37,6 +37,7 @@ public abstract class AbstractPaymentCalculationStrategy<S> implements PaymentCa
         S state = createInitialState(context);
 
         BigDecimal totalInterest = BigDecimal.ZERO.setScale(CURRENCY_SCALE, CURRENCY_ROUNDING);
+        BigDecimal totalPrincipalPaid = BigDecimal.ZERO.setScale(CURRENCY_SCALE, CURRENCY_ROUNDING);
         BigDecimal minPayment = null;
         BigDecimal maxPayment = null;
         BigDecimal firstMonthPayment = null;
@@ -77,6 +78,7 @@ public abstract class AbstractPaymentCalculationStrategy<S> implements PaymentCa
             ));
 
             totalInterest = totalInterest.add(interestPayment);
+            totalPrincipalPaid = totalPrincipalPaid.add(principalPayment).add(earlyPayment);
 
             if (firstMonthPayment == null) {
                 firstMonthPayment = totalMonthlyPayment;
@@ -94,7 +96,7 @@ public abstract class AbstractPaymentCalculationStrategy<S> implements PaymentCa
         }
 
         int actualTermMonths = schedule.size();
-        BigDecimal totalPayment = context.loanAmount().add(totalInterest)
+        BigDecimal totalPayment = totalPrincipalPaid.add(totalInterest)
                 .setScale(CURRENCY_SCALE, CURRENCY_ROUNDING);
 
         return new CalculationResult(

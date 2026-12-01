@@ -2,6 +2,9 @@ spring:
   application:
     name: mortgagesurprise
 
+  jmx:
+    enabled: true
+
   threads:
     virtual:
       enabled: true
@@ -93,6 +96,11 @@ app:
     refresh-token-expiration-ms: 604800000
   security:
     passport-aes-key: ${PASSPORT_AES_KEY:v8y/B?E(H+MbQeThWmZq4t7w!z%C*F-J}
+    cookie-secure: ${COOKIE_SECURE:false}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    bypass-header: ${RATE_LIMIT_BYPASS_HEADER:X-Load-Test-Bypass}
+    bypass-token: ${RATE_LIMIT_BYPASS_TOKEN:}
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
   oauth2:
     frontend-callback-url: ${FRONTEND_URL:http://localhost:3000}/oauth2/callback
@@ -109,7 +117,7 @@ management:
         include: health,info,metrics,prometheus
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   health:
     mail:
       enabled: false

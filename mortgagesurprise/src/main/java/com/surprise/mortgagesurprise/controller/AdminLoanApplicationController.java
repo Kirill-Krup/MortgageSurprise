@@ -3,6 +3,7 @@ package com.surprise.mortgagesurprise.controller;
 import com.surprise.mortgagesurprise.dto.admin.AdminLoanApplicationDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -33,12 +34,11 @@ public class AdminLoanApplicationController {
      */
     @PostMapping("/{id}/approve")
     public ResponseEntity<Map<String, Object>> approveApplication(@PathVariable String id) {
-        log.info("Admin approved loan application {}", id);
-        return ResponseEntity.ok(Map.of(
-                "success", true,
+        log.warn("Admin approve loan application {} called on unimplemented endpoint", id);
+        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(Map.of(
+                "success", false,
                 "applicationId", id,
-                "status", "APPROVED",
-                "message", "Заявка на микрозайм успешно одобрена"
+                "message", "Loan application approval persistence is not implemented yet"
         ));
     }
 
@@ -50,16 +50,11 @@ public class AdminLoanApplicationController {
             @PathVariable String id,
             @RequestBody(required = false) Map<String, String> body
     ) {
-        String reason = (body != null && body.containsKey("reason"))
-                ? body.get("reason")
-                : "Отклонено администратором";
-        log.info("Admin rejected loan application {}: {}", id, reason);
-        return ResponseEntity.ok(Map.of(
-                "success", true,
+        log.warn("Admin reject loan application {} called on unimplemented endpoint", id);
+        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(Map.of(
+                "success", false,
                 "applicationId", id,
-                "status", "REJECTED",
-                "message", "Заявка отклонена",
-                "reason", reason
+                "message", "Loan application rejection persistence is not implemented yet"
         ));
     }
 }

@@ -6,6 +6,7 @@ import com.surprise.mortgagesurprise.util.Sha256Encoder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.stream.Collectors;
 
 /**
  * Single responsibility: Generate deterministic cache keys for calculation requests.
@@ -17,9 +18,14 @@ public class CalculationCacheKeyGenerator {
         if (r == null) {
             throw new IllegalArgumentException("Calculation request cannot be null");
         }
+        String earlyRepaymentsKey = r.earlyRepayments() == null || r.earlyRepayments().isEmpty()
+                ? "none"
+                : r.earlyRepayments().stream()
+                        .map(e -> e.type() + ":" + e.startMonth() + ":" + e.endMonth() + ":" + e.amount() + ":" + e.strategy())
+                        .collect(Collectors.joining(","));
         String raw = r.propertyPrice() + ":" + r.downPayment() + ":" + r.termMonths() + ":"
                 + r.annualInterestRate() + ":" + r.paymentType() + ":" + r.currency() + ":"
-                + (r.earlyRepayments() != null ? r.earlyRepayments().hashCode() : 0);
+                + r.startDate() + ":" + earlyRepaymentsKey;
         return Sha256Encoder.toSha256(raw);
     }
 
@@ -29,7 +35,8 @@ public class CalculationCacheKeyGenerator {
         }
         String purpose = r.purpose() != null ? r.purpose().trim().toLowerCase() : "";
         String raw = "MICROLOAN:" + r.amount() + ":" + r.termDays() + ":"
-                + purpose + ":" + baseRate + ":" + surchargeRate + ":"
+                + purpose + ":" + r.type() + ":" + r.dailyInterestRate() + ":"
+                + baseRate + ":" + surchargeRate + ":"
                 + r.currency() + ":" + r.startDate();
         return Sha256Encoder.toSha256(raw);
     }

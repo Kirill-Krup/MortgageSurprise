@@ -50,7 +50,7 @@ public class BankSimulatorIntegrationServiceImpl implements BankSimulatorIntegra
             return Optional.ofNullable(blacklistClient.check(request));
         } catch (Exception e) {
             log.error("Failed to check blacklist in banksimulator for user {}", userId, e);
-            return Optional.empty();
+            throw new IllegalStateException("Blacklist verification service is unavailable", e);
         }
     }
 

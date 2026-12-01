@@ -53,11 +53,13 @@ public class VanityMicroloanStrategy implements MicroloanCalculationStrategy {
 
         BigDecimal baseTotalInterest = accumulatedInterest;
 
-        BigDecimal surchargeRate = context.vanitySurchargeRate() != null ? context.vanitySurchargeRate() : BigDecimal.ZERO;
-        var vanitySurchargeAmount = context.vanitySurchargeRate();
+        BigDecimal surchargeRate = context.vanitySurchargeRate() != null
+                ? context.vanitySurchargeRate()
+                : BigDecimal.ZERO;
+        BigDecimal vanitySurchargeAmount = surchargeRate.setScale(SCALE, CURRENCY_ROUNDING);
 
-        BigDecimal totalInterest = baseTotalInterest.add(vanitySurchargeAmount);
-        BigDecimal totalRepayment = loanAmount.add(totalInterest);
+        BigDecimal totalInterest = baseTotalInterest.add(vanitySurchargeAmount).setScale(SCALE, CURRENCY_ROUNDING);
+        BigDecimal totalRepayment = loanAmount.add(totalInterest).setScale(SCALE, CURRENCY_ROUNDING);
 
         return new MicroloanCalculationResult(
                 loanAmount,

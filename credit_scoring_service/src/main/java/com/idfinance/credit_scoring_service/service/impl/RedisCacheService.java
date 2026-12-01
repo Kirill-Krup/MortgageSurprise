@@ -4,7 +4,6 @@ import com.idfinance.credit_scoring_service.domain.rule_set.Identifiable;
 import com.idfinance.credit_scoring_service.service.CacheService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -15,22 +14,22 @@ import java.util.Set;
 public class RedisCacheService implements CacheService {
 
     private static final Duration TTL = Duration.ofMinutes(10);
-    private static final String IDS_SUFFIX = ":__ids";
 
     private final RedisTemplate<String, Object> redisObjectTemplate;
-    private final StringRedisTemplate stringRedisTemplate;
 
     @Override
     public <T extends Identifiable<?>> void put(String key, T value) {
-        redisObjectTemplate.opsForValue().set(key, value, TTL);
-        String id = extractId(value);
-        if (id != null) {
-            stringRedisTemplate.opsForSet().add(namespaceOf(key) + IDS_SUFFIX, id);
+        if (key == null || value == null) {
+            return;
         }
+        redisObjectTemplate.opsForValue().set(key, value, TTL);
     }
 
     @Override
     public <T extends Identifiable<?>> void putAll(String namespace, Set<T> values) {
+        if (namespace == null || values == null || values.isEmpty()) {
+            return;
+        }
         values.forEach(v -> {
             String id = extractId(v);
             if (id != null) {
@@ -42,26 +41,24 @@ public class RedisCacheService implements CacheService {
     @Override
     @SuppressWarnings("unchecked")
     public <T> T get(String key) {
+        if (key == null) {
+            return null;
+        }
         return (T) redisObjectTemplate.opsForValue().get(key);
     }
 
     @Override
     public void remove(String key) {
-        redisObjectTemplate.delete(key);
-        int idx = key.lastIndexOf(':');
-        if (idx > 0) {
-            String namespace = key.substring(0, idx);
-            String id = key.substring(idx + 1);
-            stringRedisTemplate.opsForSet().remove(namespace + IDS_SUFFIX, id);
+        if (key == null) {
+            return;
         }
+        redisObjectTemplate.delete(key);
     }
 
     private <T extends Identifiable<?>> String extractId(T value) {
+        if (value == null || value.getId() == null) {
+            return null;
+        }
         return value.getId().toString();
-    }
-
-    private String namespaceOf(String key) {
-        int idx = key.lastIndexOf(':');
-        return idx > 0 ? key.substring(0, idx) : key;
     }
 }

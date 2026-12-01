@@ -7,7 +7,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,8 +23,15 @@ public class BankOfferPublicController {
     private final BankOfferService bankOfferService;
 
     @GetMapping
-    public ResponseEntity<List<BankOfferResponse>> getOffers(@RequestParam(value = "all", defaultValue = "false") boolean all) {
+    public ResponseEntity<List<BankOfferResponse>> getOffers(
+            @RequestParam(value = "all", defaultValue = "false") boolean all,
+            Authentication authentication) {
         if (all) {
+            boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
+                    .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+            if (!isAdmin) {
+                throw new AccessDeniedException("Only admins can view inactive bank offers");
+            }
             return ResponseEntity.ok(bankOfferService.getAllOffers());
         }
         return ResponseEntity.ok(bankOfferService.getActiveOffers());

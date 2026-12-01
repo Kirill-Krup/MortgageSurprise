@@ -3,6 +3,7 @@ package com.idfinance.credit_scoring_service.controller;
 import com.idfinance.credit_scoring_service.facade.GenderRuleFacade;
 import com.idfinance.credit_scoring_service.domain.rule_set.GenderRuleSet;
 import com.idfinance.credit_scoring_service.dto.GenderRuleRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,19 +24,19 @@ public class GenderRuleController {
     }
 
     @PostMapping
-    public ResponseEntity<GenderRuleSet> save(@RequestBody GenderRuleRequest genderRuleRequest) {
-        return ResponseEntity.ok(genderRuleFacade.save(genderRuleRequest));
+    public ResponseEntity<GenderRuleSet> save(@Valid @RequestBody GenderRuleRequest genderRuleRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(genderRuleFacade.save(genderRuleRequest));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<GenderRuleSet> update(@RequestBody GenderRuleRequest genderRuleRequest,
+    public ResponseEntity<GenderRuleSet> update(@Valid @RequestBody GenderRuleRequest genderRuleRequest,
                                                 @PathVariable Integer id) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED)
-                .body(genderRuleFacade.update(genderRuleRequest, id));
+        return ResponseEntity.ok(genderRuleFacade.update(genderRuleRequest, id));
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
         genderRuleFacade.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

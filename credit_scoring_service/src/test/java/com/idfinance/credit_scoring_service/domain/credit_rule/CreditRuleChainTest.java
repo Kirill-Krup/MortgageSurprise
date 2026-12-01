@@ -71,4 +71,20 @@ class CreditRuleChainTest {
                 new LoanApplicationRequest(null, null, null, null));
         assertFalse(empty.approved());
     }
+
+    @Test
+    void executeChain_rejectsImmediatelyWhenExclusiveRuleMatches() {
+        CreditRuleChain chain = new CreditChainFactory(
+                () -> Set.of(new AgeRuleSet(1, 18, 60, RuleType.EXCLUSIVE, -0.5f)),
+                () -> Set.of(new GenderRuleSet(1, "FEMALE", RuleType.INCLUSIVE, 0.5f)),
+                () -> Set.of(new CountryRuleSet(1, "RU", RuleType.INCLUSIVE, 0.5f)),
+                () -> Set.of(new CityRuleSet(1L, "Moscow", RuleType.INCLUSIVE, 0.5f))
+        ).create();
+
+        CreditDecisionResponse response = chain.executeChain(
+                new LoanApplicationRequest(17, "RU", "Moscow", "FEMALE"));
+
+        assertFalse(response.approved());
+        assertEquals("Application rejected by exclusive age rule", response.reason());
+    }
 }

@@ -11,7 +11,7 @@ import java.util.Map;
 public record TrustProperties(
         @DefaultValue("300") int blacklistThreshold,
         @DefaultValue("700") int defaultInitialScore,
-        @DefaultValue("HeHeHeNoKeyHere=)") String hmacSecret,
+        String hmacSecret,
         Map<TrustEventType, Integer> rules
 ) {
 

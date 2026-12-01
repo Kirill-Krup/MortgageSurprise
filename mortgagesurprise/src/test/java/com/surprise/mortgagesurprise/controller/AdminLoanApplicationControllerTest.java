@@ -31,24 +31,22 @@ class AdminLoanApplicationControllerTest {
     }
 
     @Test
-    @DisplayName("approveApplication should return approved status")
+    @DisplayName("approveApplication should return 501 Not Implemented until persistence is implemented")
     void shouldApproveApplication() {
         ResponseEntity<Map<String, Object>> response = controller.approveApplication("MS-12345");
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).containsEntry("success", true);
-        assertThat(response.getBody()).containsEntry("status", "APPROVED");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_IMPLEMENTED);
+        assertThat(response.getBody()).containsEntry("success", false);
         assertThat(response.getBody()).containsEntry("applicationId", "MS-12345");
     }
 
     @Test
-    @DisplayName("rejectApplication should return rejected status")
+    @DisplayName("rejectApplication should return 501 Not Implemented until persistence is implemented")
     void shouldRejectApplication() {
         ResponseEntity<Map<String, Object>> response = controller.rejectApplication("MS-12345", Map.of("reason", "Low credit score"));
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).containsEntry("success", true);
-        assertThat(response.getBody()).containsEntry("status", "REJECTED");
-        assertThat(response.getBody()).containsEntry("reason", "Low credit score");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_IMPLEMENTED);
+        assertThat(response.getBody()).containsEntry("success", false);
+        assertThat(response.getBody()).containsEntry("applicationId", "MS-12345");
     }
 }

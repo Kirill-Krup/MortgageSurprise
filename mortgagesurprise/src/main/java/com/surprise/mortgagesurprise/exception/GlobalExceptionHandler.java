@@ -3,7 +3,6 @@ package com.surprise.mortgagesurprise.exception;
 import com.surprise.mortgagesurprise.dto.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -47,7 +46,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleBadCredentials(BadCredentialsException ex, HttpServletRequest request) {
         var pd = problem(ErrorCode.INVALID_CREDENTIALS);
         pd.setInstance(URI.create(request.getRequestURI()));
-        pd.setDetail(ex.getMessage());
+        pd.setDetail("Invalid email or password");
         return pd;
     }
 
@@ -77,6 +76,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MicroLoanRateNotFoundException.class)
     public ProblemDetail handleMicroLoanRateNotFound(MicroLoanRateNotFoundException ex, HttpServletRequest request) {
+        var pd = problem(ErrorCode.NOT_FOUND);
+        pd.setInstance(URI.create(request.getRequestURI()));
+        pd.setDetail(ex.getMessage());
+        return pd;
+    }
+
+    @ExceptionHandler(AbTestVariantNotFoundException.class)
+    public ProblemDetail handleAbTestVariantNotFound(AbTestVariantNotFoundException ex, HttpServletRequest request) {
         var pd = problem(ErrorCode.NOT_FOUND);
         pd.setInstance(URI.create(request.getRequestURI()));
         pd.setDetail(ex.getMessage());

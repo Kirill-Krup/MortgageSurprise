@@ -179,8 +179,17 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_FLYWAY_CREATE_SCHEMAS: "true"
       DOC_HMAC_SECRET: ${DOC_HMAC_SECRET}
+      JAVA_TOOL_OPTIONS: >-
+        -Dcom.sun.management.jmxremote
+        -Dcom.sun.management.jmxremote.port=9012
+        -Dcom.sun.management.jmxremote.rmi.port=9012
+        -Dcom.sun.management.jmxremote.local.only=false
+        -Dcom.sun.management.jmxremote.authenticate=false
+        -Dcom.sun.management.jmxremote.ssl=false
+        -Djava.rmi.server.hostname=127.0.0.1
     ports:
       - "8082:8082"
+      - "127.0.0.1:9012:9012"
     depends_on:
       postgres:
         condition: service_healthy
@@ -208,8 +217,17 @@ services:
       PASSPORT_AES_KEY: ${PASSPORT_AES_KEY}
       CREDIT_SCORING_URL: ${CREDIT_SCORING_URL}
       BANK_SYSTEM_URL: ${BANK_SYSTEM_URL}
+      JAVA_TOOL_OPTIONS: >-
+        -Dcom.sun.management.jmxremote
+        -Dcom.sun.management.jmxremote.port=9013
+        -Dcom.sun.management.jmxremote.rmi.port=9013
+        -Dcom.sun.management.jmxremote.local.only=false
+        -Dcom.sun.management.jmxremote.authenticate=false
+        -Dcom.sun.management.jmxremote.ssl=false
+        -Djava.rmi.server.hostname=127.0.0.1
     ports:
       - "8083:8083"
+      - "127.0.0.1:9013:9013"
     depends_on:
       postgres:
         condition: service_healthy
@@ -245,6 +263,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       DOC_HMAC_SECRET: ${DOC_HMAC_SECRET}
       SALT: ${SALT}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED}
       PASSPORT_AES_KEY: ${PASSPORT_AES_KEY}
       CREDIT_SCORING_URL: ${CREDIT_SCORING_URL}
       BANK_SYSTEM_URL: ${BANK_SYSTEM_URL}
@@ -254,8 +273,17 @@ services:
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET}
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tempo:4318/v1/traces
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://loki:3100/otlp/v1/logs
+      JAVA_TOOL_OPTIONS: >-
+        -Dcom.sun.management.jmxremote
+        -Dcom.sun.management.jmxremote.port=9010
+        -Dcom.sun.management.jmxremote.rmi.port=9010
+        -Dcom.sun.management.jmxremote.local.only=false
+        -Dcom.sun.management.jmxremote.authenticate=false
+        -Dcom.sun.management.jmxremote.ssl=false
+        -Djava.rmi.server.hostname=127.0.0.1
     ports:
       - "8080:8080"
+      - "127.0.0.1:9010:9010"
     extra_hosts:
       - "github.com:140.82.121.4"
       - "api.github.com:140.82.121.5"

@@ -29,18 +29,14 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
 
-        var message = isMessageExists(authException) ? authException.getMessage()
-                : "Full authentication is required to access this resource";
-
-        var pd = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, message);
+        var pd = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
+                "Full authentication is required to access this resource"
+        );
         pd.setTitle(HttpStatus.UNAUTHORIZED.getReasonPhrase());
         pd.setInstance(URI.create(request.getRequestURI()));
         pd.setProperty("code", ErrorCode.INVALID_CREDENTIALS.name());
 
         response.getWriter().write(objectMapper.writeValueAsString(pd));
-    }
-
-    private boolean isMessageExists(AuthenticationException authException) {
-        return authException != null && authException.getMessage() != null;
     }
 }

@@ -1,6 +1,7 @@
 package com.idfinance.credit_scoring_service.service.impl;
 
 import com.idfinance.credit_scoring_service.dto.CityRuleRequest;
+import com.idfinance.credit_scoring_service.exception.RuleNotFoundException;
 import com.idfinance.credit_scoring_service.model.CityRule;
 import com.idfinance.credit_scoring_service.repository.CityRuleRepository;
 import com.idfinance.credit_scoring_service.service.CityRuleService;
@@ -33,7 +34,7 @@ public class CityRuleServiceImpl implements CityRuleService {
     @Transactional
     public CityRule update(CityRuleRequest cityRuleRequest, Long id) {
         var existing = cityRuleRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("City Rule Not Found"));
+                () -> new RuleNotFoundException("City Rule Not Found: " + id));
         existing.setCityName(cityRuleRequest.cityName());
         existing.setRuleType(cityRuleRequest.ruleType());
         existing.setCreditScore(cityRuleRequest.creditScore());

@@ -7,6 +7,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -14,8 +17,10 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.net.URI;
 
 @Component
 @RequiredArgsConstructor
@@ -23,6 +28,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider tokenProvider;
     private final CustomUserDetailsService userDetailsService;
+    private final ObjectMapper objectMapper;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -38,8 +44,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String uri = request.getRequestURI();
                 if (!uri.endsWith("/auth/me") && !uri.endsWith("/auth/logout")) {
                     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                    response.setContentType("application/json;charset=UTF-8");
-                    response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"ACCOUNT_DISABLED\",\"email\":\"" + email + "\"}");
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.setCharacterEncoding("UTF-8");
+                    var pd = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED");
+                    pd.setTitle(HttpStatus.FORBIDDEN.getReasonPhrase());
+                    pd.setInstance(URI.create(uri));
+                    pd.setProperty("email", email);
+                    response.getWriter().write(objectMapper.writeValueAsString(pd));
                     return;
                 }
             }

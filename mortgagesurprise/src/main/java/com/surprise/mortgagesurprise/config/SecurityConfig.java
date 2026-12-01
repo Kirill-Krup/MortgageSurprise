@@ -79,7 +79,12 @@ public class SecurityConfig {
                                 "/api/v1/auth/magic-link/verify",
                                 "/api/v1/auth/oauth2/exchange").permitAll()
                         .requestMatchers("/oauth2/**", "/login/oauth2/code/**").permitAll()
-                        .requestMatchers("/api/v1/calculator/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/calculator/exchange-rates").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/calculator/calculate",
+                                "/api/v1/calculator/mortgage",
+                                "/api/v1/calculator/microloan").permitAll()
+                        .requestMatchers("/api/v1/calculator/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/microloan/config").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/microloan/rate", "/api/v1/microloan/rate/**", "/api/v1/microloan/rates", "/api/v1/microloan/rates/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/microloan/rate/**", "/api/v1/microloan/rates/**").hasRole("ADMIN")
@@ -89,7 +94,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/bank-offers/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/bank-offers/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/bank-offers/**").hasRole("ADMIN")
-                        .requestMatchers("/actuator/**", "/error").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/profile/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/audit/bank-offer-selected").permitAll()

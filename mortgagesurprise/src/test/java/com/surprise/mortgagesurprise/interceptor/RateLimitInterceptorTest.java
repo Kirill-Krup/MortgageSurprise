@@ -145,20 +145,48 @@ class RateLimitInterceptorTest {
         }
 
         @Test
-        @DisplayName("Should identify anonymous user by X-Forwarded-For header if present")
-        void preHandle_shouldIdentifyByXForwardedFor_whenHeaderPresent() throws Exception {
+        @DisplayName("Should ignore spoofed X-Forwarded-For header and use remoteAddr")
+        void preHandle_shouldIgnoreXForwardedFor_whenHeaderPresent() throws Exception {
             // Arrange
             MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/calculator/calculate");
             request.addHeader("X-Forwarded-For", "203.0.113.195, 70.41.3.18");
+            request.setRemoteAddr("127.0.0.1");
             MockHttpServletResponse response = new MockHttpServletResponse();
-            when(rateLimiterService.allowRequest(eq("ip:203.0.113.195"), eq("calculate"))).thenReturn(true);
+            when(rateLimiterService.allowRequest(eq("ip:127.0.0.1"), eq("calculate"))).thenReturn(true);
 
             // Act
             boolean result = interceptor.preHandle(request, response, new Object());
 
             // Assert
             assertThat(result).isTrue();
-            verify(rateLimiterService).allowRequest("ip:203.0.113.195", "calculate");
+            verify(rateLimiterService).allowRequest("ip:127.0.0.1", "calculate");
+        }
+
+        @Test
+        @DisplayName("Should bypass rate limiter when rate limiting is disabled via config")
+        void preHandle_shouldBypass_whenRateLimitDisabled() throws Exception {
+            var disabledInterceptor = new RateLimitInterceptor(rateLimiterService, objectMapper, false, "X-Load-Test-Bypass", "");
+            MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/calculator/calculate");
+            MockHttpServletResponse response = new MockHttpServletResponse();
+
+            boolean result = disabledInterceptor.preHandle(request, response, new Object());
+
+            assertThat(result).isTrue();
+            verifyNoInteractions(rateLimiterService);
+        }
+
+        @Test
+        @DisplayName("Should bypass rate limiter when valid k6 bypass token header is provided")
+        void preHandle_shouldBypass_whenValidBypassTokenHeaderPresent() throws Exception {
+            var bypassInterceptor = new RateLimitInterceptor(rateLimiterService, objectMapper, true, "X-Load-Test-Bypass", "k6-secret-token");
+            MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/calculator/calculate");
+            request.addHeader("X-Load-Test-Bypass", "k6-secret-token");
+            MockHttpServletResponse response = new MockHttpServletResponse();
+
+            boolean result = bypassInterceptor.preHandle(request, response, new Object());
+
+            assertThat(result).isTrue();
+            verifyNoInteractions(rateLimiterService);
         }
     }
 }
