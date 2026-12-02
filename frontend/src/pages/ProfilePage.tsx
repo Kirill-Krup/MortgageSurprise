@@ -14,6 +14,7 @@ import type {
   PassportData,
 } from '../types';
 import { formatCurrency, getCurrencySymbol } from '../utils/format';
+import { COUNTRIES, normalizeCountryCode } from '../utils/countries';
 import {
   User as UserIcon,
   CreditCard,
@@ -158,13 +159,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         loanApplicationRequest: passportData.loanApplicationRequest
           ? {
               age: passportData.loanApplicationRequest.age,
-              country: passportData.loanApplicationRequest.country || '',
+              country: normalizeCountryCode(passportData.loanApplicationRequest.country) || 'RU',
               city: passportData.loanApplicationRequest.city || '',
               gender: passportData.loanApplicationRequest.gender || 'Мужской',
             }
           : {
               age: 25,
-              country: 'Россия',
+              country: 'RU',
               city: 'Москва',
               gender: 'Мужской',
             },
@@ -178,7 +179,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         issuedBy: '',
         loanApplicationRequest: {
           age: 25,
-          country: 'Россия',
+          country: 'RU',
           city: 'Москва',
           gender: 'Мужской',
         },
@@ -2179,9 +2180,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                       <Globe size={12} className="text-blue-500" />
                       {language === 'ru' ? 'Страна' : 'Country'}
                     </label>
-                    <input
-                      placeholder={language === 'ru' ? 'Россия' : 'Country'}
-                      value={passportForm.loanApplicationRequest?.country || ''}
+                    <select
+                      value={normalizeCountryCode(passportForm.loanApplicationRequest?.country) || ''}
                       onChange={(e) =>
                         setPassportForm({
                           ...passportForm,
@@ -2194,7 +2194,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                         })
                       }
                       className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    />
+                    >
+                      <option value="">{language === 'ru' ? 'Выберите страну' : 'Select country'}</option>
+                      {passportForm.loanApplicationRequest?.country &&
+                        !COUNTRIES.some((c) => c.code === normalizeCountryCode(passportForm.loanApplicationRequest?.country)) && (
+                          <option value={normalizeCountryCode(passportForm.loanApplicationRequest.country)}>
+                            {passportForm.loanApplicationRequest.country}
+                          </option>
+                        )}
+                      {COUNTRIES.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {language === 'ru' ? c.labelRu : c.labelEn}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1 flex items-center gap-1">

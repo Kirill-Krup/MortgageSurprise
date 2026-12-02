@@ -10,6 +10,7 @@ import com.surprise.mortgagesurprise.service.CreditScoringIntegrationService;
 import com.surprise.mortgagesurprise.service.MicroloanApplicationService;
 import com.surprise.mortgagesurprise.service.UserAuditService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MicroloanApplicationServiceImpl implements MicroloanApplicationService {
 
     private static final int DEFAULT_TERM_DAYS = 14;
@@ -37,14 +39,20 @@ public class MicroloanApplicationServiceImpl implements MicroloanApplicationServ
     @Override
     public MicroloanApplicationResponse apply(MicroloanApplicationRequest request, CustomUserDetails userDetails) {
         String appId = resolveApplicationId(request);
+        log.info("Processing microloan application {} for user {} (amount={}, termDays={})",
+                appId, userDetails.getId(), request.amount(), request.termDays());
 
         MicroloanApplicationResponse blacklistRejection = checkBlacklist(userDetails.getId(), appId);
         if (blacklistRejection != null) {
+            log.info("Microloan application {} rejected by blacklist for user {}: {}",
+                    appId, userDetails.getId(), blacklistRejection.message());
             return blacklistRejection;
         }
 
         MicroloanApplicationResponse scoringRejection = evaluateScoring(userDetails, appId);
         if (scoringRejection != null) {
+            log.info("Microloan application {} rejected by credit scoring for user {}: {}",
+                    appId, userDetails.getId(), scoringRejection.message());
             return scoringRejection;
         }
 
@@ -55,6 +63,7 @@ public class MicroloanApplicationServiceImpl implements MicroloanApplicationServ
             bankSimulatorIntegrationService.ensureSubjectCreatedForFirstMicroloan(userDetails.getId());
         }
 
+        log.info("Microloan application {} approved and recorded for user {}", appId, userDetails.getId());
         return new MicroloanApplicationResponse(true, appId, STATUS_APPROVED,
                 "Microloan application registered successfully and recorded in bank audit system");
     }
