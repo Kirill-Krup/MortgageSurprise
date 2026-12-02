@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  rabbitmq:
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASSWORD}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  security:
+    passport-aes-key: ${PASSPORT_AES_KEY}
+    passport-hmac-key: ${DOC_HMAC_SECRET}
+    cookie-secure: true
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
