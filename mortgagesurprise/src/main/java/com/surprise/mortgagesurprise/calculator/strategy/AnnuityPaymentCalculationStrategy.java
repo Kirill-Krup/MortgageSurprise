@@ -45,6 +45,9 @@ public class AnnuityPaymentCalculationStrategy
             return currentBalance;
         }
         BigDecimal principalPayment = plannedPayment.subtract(interestPayment);
+        if (principalPayment.compareTo(BigDecimal.ZERO) < 0) {
+            return BigDecimal.ZERO;
+        }
         return principalPayment.compareTo(currentBalance) > 0 ? currentBalance : principalPayment;
     }
 

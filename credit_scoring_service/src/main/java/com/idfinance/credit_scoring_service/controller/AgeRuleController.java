@@ -3,6 +3,7 @@ package com.idfinance.credit_scoring_service.controller;
 import com.idfinance.credit_scoring_service.facade.AgeRuleFacade;
 import com.idfinance.credit_scoring_service.domain.rule_set.AgeRuleSet;
 import com.idfinance.credit_scoring_service.dto.AgeRuleRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,19 +24,19 @@ public class AgeRuleController {
     }
 
     @PostMapping
-    public ResponseEntity<AgeRuleSet> save(@RequestBody AgeRuleRequest ageRuleRequest) {
-        return ResponseEntity.ok(ageRuleFacade.save(ageRuleRequest));
+    public ResponseEntity<AgeRuleSet> save(@Valid @RequestBody AgeRuleRequest ageRuleRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ageRuleFacade.save(ageRuleRequest));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AgeRuleSet> update(@RequestBody AgeRuleRequest ageRuleRequest,
+    public ResponseEntity<AgeRuleSet> update(@Valid @RequestBody AgeRuleRequest ageRuleRequest,
                                              @PathVariable Integer id) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED)
-                .body(ageRuleFacade.update(ageRuleRequest, id));
+        return ResponseEntity.ok(ageRuleFacade.update(ageRuleRequest, id));
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
         ageRuleFacade.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

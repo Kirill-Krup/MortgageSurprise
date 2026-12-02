@@ -2,7 +2,6 @@ package com.surprise.mortgagesurprise.security;
 
 import com.surprise.mortgagesurprise.model.entity.User;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

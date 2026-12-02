@@ -5,6 +5,9 @@ spring:
   application:
     name: banksimulator
 
+  jmx:
+    enabled: true
+
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:mortgagesurprise}
     username: ${DB_USER:postgres}

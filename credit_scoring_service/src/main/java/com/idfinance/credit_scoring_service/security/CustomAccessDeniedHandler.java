@@ -27,19 +27,14 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         response.setStatus(HttpStatus.FORBIDDEN.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
-        var message = isMessageExists(accessDeniedException)
-                ? "Access denied: " + accessDeniedException.getMessage()
-                : "Access denied: You do not have permission to access this resource";
-
-        var pd = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, message);
+        var pd = ProblemDetail.forStatusAndDetail(
+                HttpStatus.FORBIDDEN,
+                "Access denied: You do not have permission to access this resource"
+        );
         pd.setTitle(HttpStatus.FORBIDDEN.getReasonPhrase());
         pd.setInstance(URI.create(request.getRequestURI()));
         pd.setProperty("code", ErrorCode.ACCESS_DENIED.name());
 
         response.getWriter().write(objectMapper.writeValueAsString(pd));
-    }
-
-    private boolean isMessageExists(AccessDeniedException accessDeniedException) {
-        return accessDeniedException != null && accessDeniedException.getMessage() != null;
     }
 }

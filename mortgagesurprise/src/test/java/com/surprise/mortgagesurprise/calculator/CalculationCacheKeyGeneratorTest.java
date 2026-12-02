@@ -55,7 +55,7 @@ class CalculationCacheKeyGeneratorTest {
                     TestConstants.ANNUAL_RATE,
                     PaymentType.ANNUITY,
                     Currency.RUB,
-                    LocalDate.of(2026, 5, 1),
+                    LocalDate.of(2026, 1, 1),
                     List.of()
             );
 

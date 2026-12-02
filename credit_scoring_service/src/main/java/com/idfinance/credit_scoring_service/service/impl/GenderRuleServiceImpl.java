@@ -1,6 +1,7 @@
 package com.idfinance.credit_scoring_service.service.impl;
 
 import com.idfinance.credit_scoring_service.dto.GenderRuleRequest;
+import com.idfinance.credit_scoring_service.exception.RuleNotFoundException;
 import com.idfinance.credit_scoring_service.model.GenderRule;
 import com.idfinance.credit_scoring_service.repository.GenderRuleRepository;
 import com.idfinance.credit_scoring_service.service.GenderRuleService;
@@ -33,7 +34,7 @@ public class GenderRuleServiceImpl implements GenderRuleService {
     @Transactional
     public GenderRule update(GenderRuleRequest genderRuleRequest, Integer id) {
         var existing = genderRuleRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Gender Rule Not Found"));
+                () -> new RuleNotFoundException("Gender Rule Not Found: " + id));
         existing.setName(genderRuleRequest.name());
         existing.setRuleType(genderRuleRequest.ruleType());
         existing.setCreditScore(genderRuleRequest.creditScore());

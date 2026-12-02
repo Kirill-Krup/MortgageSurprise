@@ -3,6 +3,7 @@ package com.idfinance.credit_scoring_service.controller;
 import com.idfinance.credit_scoring_service.dto.CreditDecisionResponse;
 import com.idfinance.credit_scoring_service.dto.LoanApplicationRequest;
 import com.idfinance.credit_scoring_service.service.CreditScoringService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +20,7 @@ public class CreditScoringController {
 
     @PostMapping
     public ResponseEntity<CreditDecisionResponse> getCreditScoringResponse(
-            @RequestBody LoanApplicationRequest loanApplicationRequest) {
+            @Valid @RequestBody LoanApplicationRequest loanApplicationRequest) {
         return ResponseEntity.ok(creditScoringService.getScoring(loanApplicationRequest));
     }
 }

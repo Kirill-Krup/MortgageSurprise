@@ -3,6 +3,7 @@ package com.idfinance.credit_scoring_service.controller;
 import com.idfinance.credit_scoring_service.domain.rule_set.CountryRuleSet;
 import com.idfinance.credit_scoring_service.dto.CountryRuleRequest;
 import com.idfinance.credit_scoring_service.facade.CountryRuleFacade;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,19 +24,19 @@ public class CountryRuleController {
     }
 
     @PostMapping
-    public ResponseEntity<CountryRuleSet> save(@RequestBody CountryRuleRequest countryRuleRequest) {
-        return ResponseEntity.ok(countryRuleFacade.save(countryRuleRequest));
+    public ResponseEntity<CountryRuleSet> save(@Valid @RequestBody CountryRuleRequest countryRuleRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(countryRuleFacade.save(countryRuleRequest));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CountryRuleSet> update(@RequestBody CountryRuleRequest countryRuleRequest,
+    public ResponseEntity<CountryRuleSet> update(@Valid @RequestBody CountryRuleRequest countryRuleRequest,
                                                  @PathVariable Integer id) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED)
-                .body(countryRuleFacade.update(countryRuleRequest, id));
+        return ResponseEntity.ok(countryRuleFacade.update(countryRuleRequest, id));
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
         countryRuleFacade.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

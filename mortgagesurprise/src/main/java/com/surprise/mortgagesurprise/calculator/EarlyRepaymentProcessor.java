@@ -27,6 +27,9 @@ public class EarlyRepaymentProcessor {
         RepaymentStrategy finalStrategy = RepaymentStrategy.REDUCE_PAYMENT;
 
         for (EarlyRepaymentRequest er : earlyRepayments) {
+            if (er == null || er.amount() == null || er.amount().compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
             boolean applies = false;
             if (er.type() == EarlyRepaymentType.ONE_TIME) {
                 applies = (er.startMonth() == month);

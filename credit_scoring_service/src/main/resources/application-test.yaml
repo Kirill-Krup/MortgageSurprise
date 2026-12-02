@@ -1,7 +1,10 @@
 spring:
-  profiles:
-    active: test
+  datasource:
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
 
 app:
+  jwt:
+    secret: ${JWT_SECRET:test-jwt-secret-key-for-credit-scoring-service-min-256-bits-length}
   security:
     enabled: false

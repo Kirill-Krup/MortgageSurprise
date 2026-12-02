@@ -22,6 +22,7 @@ import {
   Users,
 } from 'lucide-react';
 import { formatCurrency } from '../utils/format';
+import { COUNTRIES, normalizeCountryCode } from '../utils/countries';
 
 interface MicroloanApplicationModalProps {
   isOpen: boolean;
@@ -121,7 +122,7 @@ export const MicroloanApplicationModal: React.FC<MicroloanApplicationModalProps>
         departmentCode: savedPassport.departmentCode || '',
         issuedBy: savedPassport.issuedBy || '',
         age: savedPassport.loanApplicationRequest?.age ? String(savedPassport.loanApplicationRequest.age) : '',
-        country: savedPassport.loanApplicationRequest?.country || '',
+        country: normalizeCountryCode(savedPassport.loanApplicationRequest?.country) || '',
         city: savedPassport.loanApplicationRequest?.city || '',
         gender: savedPassport.loanApplicationRequest?.gender || 'Мужской',
       });
@@ -332,7 +333,7 @@ export const MicroloanApplicationModal: React.FC<MicroloanApplicationModalProps>
       const safeAmount = Math.max(1000, Math.min(100000, amount || 15000));
       const safeTerm = Math.max(7, Math.min(30, termDays || 14));
       try {
-        await calculatorApi.applyMicroloan({
+        const res = await calculatorApi.applyMicroloan({
           amount: safeAmount,
           termDays: safeTerm,
           purpose: currentPurpose,
@@ -343,6 +344,20 @@ export const MicroloanApplicationModal: React.FC<MicroloanApplicationModalProps>
           applicantFullName: cleanedData.fullName,
           currency,
         });
+        if (!res.success) {
+          const reason = res.message || (language === 'ru' ? 'Заявка отклонена системой скоринга' : 'Application rejected by scoring');
+          setStepError(
+            language === 'ru'
+              ? `Заявка ${res.applicationId || randomId} отклонена (${res.status || 'REJECTED'}): ${reason}`
+              : `Application ${res.applicationId || randomId} rejected (${res.status || 'REJECTED'}): ${reason}`
+          );
+          setIsSubmitting(false);
+          return;
+        }
+        setIsSubmitting(false);
+        onClose();
+        onSuccess(res.applicationId || randomId);
+        return;
       } catch (err: unknown) {
         console.error('Microloan application audit error:', err);
         setStepError(getApiErrorMessage(err, 'Не удалось отправить заявку. Пожалуйста, попробуйте позже.'));
@@ -630,11 +645,9 @@ export const MicroloanApplicationModal: React.FC<MicroloanApplicationModalProps>
                     <Globe size={14} className="text-blue-600 dark:text-blue-400" />
                     <span>{language === 'ru' ? 'Страна' : 'Country'} *</span>
                   </label>
-                  <input
-                    type="text"
+                  <select
                     required
-                    placeholder={language === 'ru' ? 'Россия' : 'Country'}
-                    value={passportData.country}
+                    value={normalizeCountryCode(passportData.country) || ''}
                     onChange={(e) => {
                       setPassportData({ ...passportData, country: e.target.value });
                       if (errors.country) setErrors((prev) => ({ ...prev, country: undefined }));
@@ -644,7 +657,20 @@ export const MicroloanApplicationModal: React.FC<MicroloanApplicationModalProps>
                         ? 'border-red-400 focus:ring-2 focus:ring-red-400/50'
                         : 'border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-blue-500'
                     }`}
-                  />
+                  >
+                    <option value="">{language === 'ru' ? 'Выберите страну' : 'Select country'}</option>
+                    {passportData.country &&
+                      !COUNTRIES.some((c) => c.code === normalizeCountryCode(passportData.country)) && (
+                        <option value={normalizeCountryCode(passportData.country)}>
+                          {passportData.country}
+                        </option>
+                      )}
+                    {COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {language === 'ru' ? c.labelRu : c.labelEn}
+                      </option>
+                    ))}
+                  </select>
                   {errors.country && (
                     <p className="text-red-600 dark:text-red-400 text-[11px] mt-1 flex items-center gap-1">
                       <AlertCircle size={12} />

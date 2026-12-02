@@ -1,6 +1,7 @@
 package com.idfinance.credit_scoring_service.service.impl;
 
 import com.idfinance.credit_scoring_service.dto.CountryRuleRequest;
+import com.idfinance.credit_scoring_service.exception.RuleNotFoundException;
 import com.idfinance.credit_scoring_service.model.CountryRule;
 import com.idfinance.credit_scoring_service.repository.CountryRuleRepository;
 import com.idfinance.credit_scoring_service.service.CountryRuleService;
@@ -33,7 +34,7 @@ public class CountryRuleServiceImpl implements CountryRuleService {
     @Transactional
     public CountryRule update(CountryRuleRequest countryRuleRequest, Integer id) {
         var existing = countryRuleRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Country Rule Not Found"));
+                () -> new RuleNotFoundException("Country Rule Not Found: " + id));
         existing.setCountryCode(countryRuleRequest.countryCode());
         existing.setRuleType(countryRuleRequest.ruleType());
         existing.setCreditScore(countryRuleRequest.creditScore());

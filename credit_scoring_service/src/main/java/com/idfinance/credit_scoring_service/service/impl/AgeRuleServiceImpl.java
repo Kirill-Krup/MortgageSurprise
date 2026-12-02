@@ -1,6 +1,7 @@
 package com.idfinance.credit_scoring_service.service.impl;
 
 import com.idfinance.credit_scoring_service.dto.AgeRuleRequest;
+import com.idfinance.credit_scoring_service.exception.RuleNotFoundException;
 import com.idfinance.credit_scoring_service.model.AgeRule;
 import com.idfinance.credit_scoring_service.repository.AgeRuleRepository;
 import com.idfinance.credit_scoring_service.service.AgeRuleService;
@@ -33,7 +34,7 @@ public class AgeRuleServiceImpl implements AgeRuleService {
     @Transactional
     public AgeRule update(AgeRuleRequest ageRuleRequest, Integer id) {
         var existing = ageRuleRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Age Rule Not Found"));
+                () -> new RuleNotFoundException("Age Rule Not Found: " + id));
         existing.setMinAge(ageRuleRequest.minAge());
         existing.setMaxAge(ageRuleRequest.maxAge());
         existing.setRuleType(ageRuleRequest.ruleType());

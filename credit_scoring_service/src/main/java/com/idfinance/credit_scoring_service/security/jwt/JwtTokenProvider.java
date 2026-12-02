@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class JwtTokenProvider {
@@ -20,32 +21,38 @@ public class JwtTokenProvider {
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public boolean validateAccessToken(String token) {
-        return hasTokenType(token, "ACCESS");
-    }
-
-    private boolean hasTokenType(String token, String expectedType) {
+    public Optional<Claims> parseAndValidateAccessToken(String token) {
         try {
             Claims claims = getClaims(token);
-            return expectedType.equals(claims.get("type", String.class))
+            if ("ACCESS".equals(claims.get("type", String.class))
                     && claims.getSubject() != null
-                    && claims.get("userId", String.class) != null;
+                    && claims.get("userId") != null) {
+                return Optional.of(claims);
+            }
+            return Optional.empty();
         } catch (JwtException | IllegalArgumentException e) {
-            return false;
+            return Optional.empty();
         }
+    }
+
+    public boolean validateAccessToken(String token) {
+        return parseAndValidateAccessToken(token).isPresent();
     }
 
     public String getEmailFromToken(String token) {
         return getClaims(token).getSubject();
     }
 
-    @SuppressWarnings("unchecked")
-    public List<String> getRolesFromToken(String token) {
-        Object raw = getClaims(token).get("roles");
+    public List<String> getRolesFromClaims(Claims claims) {
+        Object raw = claims.get("roles");
         if (raw instanceof List<?> list) {
             return list.stream().map(String::valueOf).toList();
         }
         return List.of();
+    }
+
+    public List<String> getRolesFromToken(String token) {
+        return getRolesFromClaims(getClaims(token));
     }
 
     private Claims getClaims(String token) {

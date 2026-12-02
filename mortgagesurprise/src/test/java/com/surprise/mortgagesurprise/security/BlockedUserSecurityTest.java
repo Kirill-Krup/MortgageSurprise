@@ -37,7 +37,7 @@ class BlockedUserSecurityTest {
 
     @BeforeEach
     void setUp() {
-        filter = new JwtAuthenticationFilter(tokenProvider, userDetailsService);
+        filter = new JwtAuthenticationFilter(tokenProvider, userDetailsService, new tools.jackson.databind.ObjectMapper());
     }
 
     @AfterEach

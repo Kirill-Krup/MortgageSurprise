@@ -57,6 +57,28 @@ class CreditScoringIntegrationServiceImplTest {
     }
 
     @Test
+    void evaluateScoring_normalizesFullCountryNameToIsoCode() {
+        UUID userId = UUID.randomUUID();
+        UserPassportData passport = new UserPassportData();
+        passport.setUserId(userId);
+        passport.setAge(30);
+        passport.setCountry("Беларусь");
+        passport.setCity("Минск");
+        passport.setGender("Мужской");
+
+        when(passportDataRepository.findByUserId(userId)).thenReturn(Optional.of(passport));
+        when(jwtTokenProvider.generateAccessToken(userId, "user@example.com", "ROLE_USER")).thenReturn("jwt-123");
+        when(creditScoringClient.getCreditScore("Bearer jwt-123", new LoanApplicationRequest(30, "BY", "Минск", "Мужской")))
+                .thenReturn(new CreditDecisionResponse(true, null, 0.9f));
+
+        CreditDecisionResponse response = service.evaluateScoring(userId, "user@example.com", "ROLE_USER");
+
+        assertThat(response.approved()).isTrue();
+        assertThat(response.score()).isEqualTo(0.9f);
+        verify(creditScoringClient).getCreditScore("Bearer jwt-123", new LoanApplicationRequest(30, "BY", "Минск", "Мужской"));
+    }
+
+    @Test
     void evaluateScoring_returnsRejectedWhenClientFails() {
         UUID userId = UUID.randomUUID();
         when(passportDataRepository.findByUserId(userId)).thenReturn(Optional.empty());

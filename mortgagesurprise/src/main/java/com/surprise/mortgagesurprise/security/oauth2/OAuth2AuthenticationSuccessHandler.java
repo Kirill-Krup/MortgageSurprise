@@ -58,7 +58,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
             for (Cookie cookie : request.getCookies()) {
                 if ("oauth2_redirect_uri".equals(cookie.getName()) && cookie.getValue() != null && !cookie.getValue().isBlank()) {
                     String decoded = URLDecoder.decode(cookie.getValue(), StandardCharsets.UTF_8);
-                    if (decoded.startsWith("http://localhost:") || decoded.startsWith("http://localhost/") || decoded.startsWith("http://127.0.0.1:")) {
+                    if (isAllowedRedirectUri(decoded)) {
                         targetCallbackUrl = decoded;
                     }
                     break;
@@ -76,5 +76,23 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
                 .build().toUriString();
 
         getRedirectStrategy().sendRedirect(request, response, redirectUrl);
+    }
+
+    private boolean isAllowedRedirectUri(String candidate) {
+        try {
+            var uri = java.net.URI.create(candidate);
+            if (!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme())) {
+                return false;
+            }
+            if (uri.getRawUserInfo() != null || uri.getHost() == null) {
+                return false;
+            }
+            String host = uri.getHost().toLowerCase();
+            String configuredHost = java.net.URI.create(frontendCallbackUrl).getHost();
+            return "localhost".equals(host) || "127.0.0.1".equals(host)
+                    || (configuredHost != null && configuredHost.equalsIgnoreCase(host));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 }

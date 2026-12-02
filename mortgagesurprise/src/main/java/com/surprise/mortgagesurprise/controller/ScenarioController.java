@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -31,7 +32,7 @@ public class ScenarioController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody SaveScenarioRequest request
     ) {
-        ScenarioResponse response = scenarioService.saveScenario(userDetails.getId(), request);
+        ScenarioResponse response = scenarioService.saveScenario(requireUser(userDetails).getId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -39,7 +40,7 @@ public class ScenarioController {
     public ResponseEntity<List<ScenarioResponse>> getUserScenarios(
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        return ResponseEntity.ok(scenarioService.getUserScenarios(userDetails.getId()));
+        return ResponseEntity.ok(scenarioService.getUserScenarios(requireUser(userDetails).getId()));
     }
 
     @GetMapping("/{id}")
@@ -47,7 +48,7 @@ public class ScenarioController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable UUID id
     ) {
-        return ResponseEntity.ok(scenarioService.getScenarioById(userDetails.getId(), id));
+        return ResponseEntity.ok(scenarioService.getScenarioById(requireUser(userDetails).getId(), id));
     }
 
     @PostMapping("/compare")
@@ -55,7 +56,7 @@ public class ScenarioController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody CompareScenariosRequest request
     ) {
-        return ResponseEntity.ok(scenarioService.compareScenarios(userDetails.getId(), request.scenarioIds()));
+        return ResponseEntity.ok(scenarioService.compareScenarios(requireUser(userDetails).getId(), request.scenarioIds()));
     }
 
     @DeleteMapping("/{id}")
@@ -63,7 +64,7 @@ public class ScenarioController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable UUID id
     ) {
-        scenarioService.deleteScenario(userDetails.getId(), id);
+        scenarioService.deleteScenario(requireUser(userDetails).getId(), id);
         return ResponseEntity.noContent().build();
     }
 
@@ -72,10 +73,18 @@ public class ScenarioController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable UUID id
     ) {
-        scenarioService.requestPdfExport(userDetails.getId(), userDetails.getUsername(), id);
+        var user = requireUser(userDetails);
+        scenarioService.requestPdfExport(user.getId(), user.getUsername(), id);
         return ResponseEntity.accepted().body(Map.of(
                 "status", "PROCESSING",
                 "message", "Payment schedule PDF export initiated. An email notification will be sent to your mailbox."
         ));
+    }
+
+    private CustomUserDetails requireUser(CustomUserDetails userDetails) {
+        if (userDetails == null) {
+            throw new AccessDeniedException("Authentication is required");
+        }
+        return userDetails;
     }
 }
