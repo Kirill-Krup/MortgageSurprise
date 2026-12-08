@@ -1,5 +1,7 @@
 package com.idfinance.credit_scoring_service.domain.credit_rule;
 
+import com.idfinance.credit_scoring_service.domain.business_rule.CreditChainFactory;
+import com.idfinance.credit_scoring_service.domain.business_rule.CreditRuleChain;
 import com.idfinance.credit_scoring_service.domain.rule_set.AgeRuleSet;
 import com.idfinance.credit_scoring_service.domain.rule_set.CityRuleSet;
 import com.idfinance.credit_scoring_service.domain.rule_set.CountryRuleSet;

@@ -1,4 +1,4 @@
-package com.idfinance.credit_scoring_service.domain.credit_rule;
+package com.idfinance.credit_scoring_service.domain.business_rule;
 
 import com.idfinance.credit_scoring_service.domain.HandlerChain;
 import com.idfinance.credit_scoring_service.dto.CreditDecisionResponse;

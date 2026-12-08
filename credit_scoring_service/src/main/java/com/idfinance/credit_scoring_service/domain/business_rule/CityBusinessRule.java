@@ -1,4 +1,4 @@
-package com.idfinance.credit_scoring_service.domain.credit_rule;
+package com.idfinance.credit_scoring_service.domain.business_rule;
 
 import com.idfinance.credit_scoring_service.domain.rule_set.CityRuleSet;
 import com.idfinance.credit_scoring_service.dto.LoanApplicationRequest;
@@ -6,7 +6,6 @@ import com.idfinance.credit_scoring_service.provider.RuleProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.HashSet;
 import java.util.Set;
 
 @Slf4j

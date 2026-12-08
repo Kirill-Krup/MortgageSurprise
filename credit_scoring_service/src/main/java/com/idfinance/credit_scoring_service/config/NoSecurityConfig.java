@@ -17,7 +17,8 @@ public class NoSecurityConfig {
     public SecurityFilterChain permitAllFilterChain(HttpSecurity http) {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .authorizeHttpRequests(auth -> auth.anyRequest()
+                        .permitAll())
                 .build();
     }
 }
