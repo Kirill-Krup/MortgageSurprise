@@ -2,23 +2,37 @@ package com.surprise.mortgagesurprise.autotests.datas.scenarios
 
 import com.surprise.mortgagesurprise.autotests.datas.steps.TestCaseStep
 
-class BaseTestCaseScenario : TestCaseScenario {
-    private var firstStep: TestCaseStep? = null
+class BaseTestCaseScenario(
+    private val steps: List<TestCaseStep>
+) : TestCaseScenario {
 
-    override fun createScenario(testCaseSteps: List<TestCaseStep>): TestCaseScenario {
-        if (testCaseSteps.isEmpty()) return this
-        for (i in 0 until testCaseSteps.lastIndex) {
-            testCaseSteps[i].setNext(testCaseSteps[i + 1])
+    override fun runScenario() {
+        for (step in steps) {
+            step.perform()
         }
-        this.firstStep = testCaseSteps.first()
+    }
+}
+
+interface TestCaseScenarioBuilder {
+    fun addStep(step: TestCaseStep): TestCaseScenarioBuilder
+    fun addSteps(steps: List<TestCaseStep>): TestCaseScenarioBuilder
+    fun build(): TestCaseScenario
+}
+
+class BaseTestCaseScenarioBuilder : TestCaseScenarioBuilder {
+    private val steps = mutableListOf<TestCaseStep>()
+
+    override fun addStep(step: TestCaseStep): TestCaseScenarioBuilder {
+        this.steps.add(step)
         return this
     }
 
-    override fun runScenario() {
-        var currentStep = firstStep
-        while (currentStep != null) {
-            currentStep.perform()
-            currentStep = currentStep.next()
-        }
+    override fun addSteps(steps: List<TestCaseStep>): TestCaseScenarioBuilder {
+        this.steps.addAll(steps)
+        return this
+    }
+
+    override fun build(): TestCaseScenario {
+        return BaseTestCaseScenario(ArrayList(steps))
     }
 }

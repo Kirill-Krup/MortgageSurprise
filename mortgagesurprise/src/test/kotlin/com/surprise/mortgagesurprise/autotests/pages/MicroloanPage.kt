@@ -9,8 +9,8 @@ class MicroloanPage {
     val microloanButton: By = byText("Оформить микрозайм")
 
     @Step("Click_Login")
-    fun clickLogin(): MicroloanApplicationPage {
+    fun clickLogin(): MicroloanPersonalDataPage {
         `$`(microloanButton).click()
-        return MicroloanApplicationPage()
+        return MicroloanPersonalDataPage()
     }
 }
