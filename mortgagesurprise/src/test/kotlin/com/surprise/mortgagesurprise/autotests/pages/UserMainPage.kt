@@ -6,10 +6,10 @@ import io.qameta.allure.Step
 import org.openqa.selenium.By
 
 class UserMainPage {
-    val microloanButton: By = byText("Микрозаймы (7–30 дней)")
+    private val microloanButton: By = byText("Микрозаймы (7–30 дней)")
 
-    @Step("Click_Login")
-    fun clickLogin(): MicroloanPage {
+    @Step("Переход в раздел 'Микрозаймы'")
+    fun openMicroloanSection(): MicroloanPage {
         `$`(microloanButton).click()
         return MicroloanPage()
     }

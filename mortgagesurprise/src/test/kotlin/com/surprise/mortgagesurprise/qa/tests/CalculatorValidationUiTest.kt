@@ -1,6 +1,9 @@
 package com.surprise.mortgagesurprise.qa.tests
 
-import com.surprise.mortgagesurprise.qa.pages.MortgageCalculatorPage
+import com.surprise.mortgagesurprise.qa.scenario.scenario
+import com.surprise.mortgagesurprise.qa.steps.CalculateMortgageStep
+import com.surprise.mortgagesurprise.qa.steps.FillMortgageParametersStep
+import com.surprise.mortgagesurprise.qa.steps.OpenMortgageCalculatorStep
 import com.surprise.mortgagesurprise.qa.util.BaseUiTest
 import io.qameta.allure.Epic
 import io.qameta.allure.Feature
@@ -11,39 +14,62 @@ import org.junit.jupiter.api.Test
 @Feature("UI Validation and Controls")
 class CalculatorValidationUiTest : BaseUiTest() {
 
-    private val calculatorPage = MortgageCalculatorPage()
-
     @Test
     @DisplayName("UI: Check all calculator form controls are visible")
     fun shouldDisplayCalculatorFormControls() {
-        calculatorPage
-            .openPage()
-            .shouldHaveFormControlsVisible()
+        scenario {
+            step(OpenMortgageCalculatorStep())
+        }.run()
     }
 
     @Test
-    @DisplayName("UI: Show error when down payment is greater than or equal to property price")
+    @DisplayName("UI: Show error when down payment exceeds property price")
     fun shouldShowErrorWhenDownPaymentExceedsPropertyPrice() {
-        calculatorPage
-            .openPage()
-            .enterPropertyPrice("5000000")
-            .enterDownPayment("6000000")
-            .enterTermYears("20")
-            .enterAnnualRate("15")
-            .clickCalculate()
-            .shouldSeeError()
+        scenario {
+            step(OpenMortgageCalculatorStep())
+            step(
+                FillMortgageParametersStep(
+                    propertyPrice = "5000000",
+                    downPayment = "6000000",
+                    termYears = "20",
+                    annualRate = "15"
+                )
+            )
+            step(CalculateMortgageStep(expectError = true))
+        }.run()
+    }
+
+    @Test
+    @DisplayName("UI: Show error when down payment equals property price")
+    fun shouldShowErrorWhenDownPaymentEqualsPropertyPrice() {
+        scenario {
+            step(OpenMortgageCalculatorStep())
+            step(
+                FillMortgageParametersStep(
+                    propertyPrice = "5000000",
+                    downPayment = "5000000",
+                    termYears = "20",
+                    annualRate = "15"
+                )
+            )
+            step(CalculateMortgageStep(expectError = true))
+        }.run()
     }
 
     @Test
     @DisplayName("UI: Show error when loan term is zero")
     fun shouldShowErrorWhenLoanTermIsZero() {
-        calculatorPage
-            .openPage()
-            .enterPropertyPrice("5000000")
-            .enterDownPayment("1000000")
-            .enterTermYears("0")
-            .enterAnnualRate("15")
-            .clickCalculate()
-            .shouldSeeError()
+        scenario {
+            step(OpenMortgageCalculatorStep())
+            step(
+                FillMortgageParametersStep(
+                    propertyPrice = "5000000",
+                    downPayment = "1000000",
+                    termYears = "0",
+                    annualRate = "15"
+                )
+            )
+            step(CalculateMortgageStep(expectError = true))
+        }.run()
     }
 }

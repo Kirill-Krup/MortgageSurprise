@@ -1,20 +1,17 @@
 package com.surprise.mortgagesurprise.autotests.pages
 
+import com.codeborne.selenide.Condition.visible
 import com.codeborne.selenide.Selectors.byText
 import com.codeborne.selenide.Selenide.`$`
 import io.qameta.allure.Step
 import org.openqa.selenium.By
 
 class MicroloanApplicationPage {
-    val loginButton: By = byText("Подтвердить и отправить заявку")
+    private val submitButton: By = byText("Подтвердить и отправить заявку")
 
-    @Step("Нажатие кнопки 'Зарегистрироваться'")
-    fun clickNext(): MicroloanPage {
-        `$`(loginButton).click()
+    @Step("Подтверждение и отправка заявки на микрозайм")
+    fun apply(): MicroloanPage {
+        `$`(submitButton).shouldBe(visible).click()
         return MicroloanPage()
     }
-
-    @Step("Нажатие кнопки 'Зарегистрироваться'")
-    fun apply(): MicroloanPage =
-        clickNext()
 }

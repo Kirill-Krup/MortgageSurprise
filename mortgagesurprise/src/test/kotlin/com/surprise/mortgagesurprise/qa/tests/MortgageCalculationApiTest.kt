@@ -1,73 +1,98 @@
 package com.surprise.mortgagesurprise.qa.tests
 
-import com.github.tomakehurst.wiremock.WireMockServer
-import com.github.tomakehurst.wiremock.client.WireMock.*
-import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
-import com.surprise.mortgagesurprise.qa.dto.MortgageRequest
+import com.surprise.mortgagesurprise.integration.BaseIntegrationTest
+import com.surprise.mortgagesurprise.qa.config.QaTestData
 import com.surprise.mortgagesurprise.qa.service.CalculatorApiService
 import io.qameta.allure.Epic
 import io.qameta.allure.Feature
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import org.springframework.boot.test.web.server.LocalServerPort
+import java.math.BigDecimal
 
 @Epic("Mortgage calculator")
-@Feature("Calculate mortgage")
-class MortgageCalculationApiTest {
+@Feature("Calculate mortgage API")
+class MortgageCalculationApiTest : BaseIntegrationTest() {
 
-    private val wireMockServer = WireMockServer(wireMockConfig().dynamicPort())
+    @LocalServerPort
+    private var port: Int = 0
+
     private lateinit var calculatorService: CalculatorApiService
 
     @BeforeEach
     fun setUp() {
-        wireMockServer.start()
-        calculatorService = CalculatorApiService("http://localhost:${wireMockServer.port()}")
-    }
-
-    @AfterEach
-    fun tearDown() {
-        wireMockServer.stop()
+        calculatorService = CalculatorApiService("http://localhost:$port")
     }
 
     @Test
-    @DisplayName("API: Successfully calculate mortgage via WireMock stub")
-    fun shouldCalculateMortgage() {
-        wireMockServer.stubFor(
-            post(urlEqualTo("/api/v1/calculator/calculate"))
-                .willReturn(
-                    aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody(
-                            """
-                            {
-                                "monthlyPayment": 55054.31,
-                                "totalAmount": 13213034.4,
-                                "overpayment": 8213034.4
-                            }
-                            """.trimIndent()
-                        )
-                )
-        )
-
-        val request = MortgageRequest(
-            propertyValue = 5_000_000.0,
-            initialPayment = 1_000_000.0,
-            termYears = 20,
-            interestRate = 12.0
+    @DisplayName("API: Calculate annuity mortgage and verify loan amount and totals")
+    fun shouldCalculateAnnuityMortgage() {
+        val request = QaTestData.createMortgageRequest(
+            propertyPrice = BigDecimal("5000000.00"),
+            downPayment = BigDecimal("1000000.00"),
+            termMonths = 240,
+            annualInterestRate = BigDecimal("12.00"),
+            paymentType = QaTestData.PAYMENT_TYPE_ANNUITY
         )
 
         val response = calculatorService.calculate(request)
 
         assertThat(response.isSuccessful).isTrue()
-
         val result = response.body()
         assertThat(result).isNotNull
-        assertThat(result?.monthlyPayment).isEqualTo(55054.31)
-        assertThat(result?.totalAmount).isEqualTo(13213034.4)
+        assertThat(result!!.loanAmount).isEqualByComparingTo("4000000.00")
+        assertThat(result.termMonths).isEqualTo(240)
+        assertThat(result.paymentType).isEqualTo(QaTestData.PAYMENT_TYPE_ANNUITY)
+        assertThat(result.currency).isEqualTo(QaTestData.CURRENCY_RUB)
+        assertThat(result.monthlyPayment).isPositive()
+        assertThat(result.totalInterest).isPositive()
+        assertThat(result.totalPayment)
+            .isEqualByComparingTo(result.loanAmount!!.add(result.totalInterest))
+    }
 
-        wireMockServer.verify(1, postRequestedFor(urlEqualTo("/api/v1/calculator/calculate")))
+    @Test
+    @DisplayName("API: Calculate differentiated mortgage where first payment exceeds last payment")
+    fun shouldCalculateDifferentiatedMortgage() {
+        val request = QaTestData.createMortgageRequest(
+            propertyPrice = BigDecimal("6000000.00"),
+            downPayment = BigDecimal("1500000.00"),
+            termMonths = 180,
+            annualInterestRate = BigDecimal("14.00"),
+            paymentType = QaTestData.PAYMENT_TYPE_DIFFERENTIATED
+        )
+
+        val response = calculatorService.calculate(request)
+
+        assertThat(response.isSuccessful).isTrue()
+        val result = response.body()
+        assertThat(result).isNotNull
+        assertThat(result!!.paymentType).isEqualTo(QaTestData.PAYMENT_TYPE_DIFFERENTIATED)
+        assertThat(result.maxMonthlyPayment).isGreaterThan(result.minMonthlyPayment)
+        assertThat(result.totalInterest).isPositive()
+    }
+
+    @Test
+    @DisplayName("API: Return 400 when down payment exceeds property price")
+    fun shouldReturnBadRequestWhenDownPaymentExceedsPropertyPrice() {
+        val request = QaTestData.createMortgageRequest(
+            propertyPrice = BigDecimal("5000000.00"),
+            downPayment = BigDecimal("6000000.00")
+        )
+
+        val response = calculatorService.calculate(request)
+
+        assertThat(response.code()).isEqualTo(400)
+    }
+
+    @Test
+    @DisplayName("API: Return 400 when loan term is zero")
+    fun shouldReturnBadRequestWhenTermIsZero() {
+        val request = QaTestData.createMortgageRequest(termMonths = 0)
+
+        val response = calculatorService.calculate(request)
+
+        assertThat(response.code()).isEqualTo(400)
     }
 }

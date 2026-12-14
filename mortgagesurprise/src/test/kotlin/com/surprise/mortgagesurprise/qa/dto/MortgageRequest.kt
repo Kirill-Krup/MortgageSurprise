@@ -1,8 +1,12 @@
 package com.surprise.mortgagesurprise.qa.dto
 
+import java.math.BigDecimal
+
 data class MortgageRequest(
-    val propertyValue: Double,
-    val initialPayment: Double,
-    val termYears: Int,
-    val interestRate: Double
+    val propertyPrice: BigDecimal,
+    val downPayment: BigDecimal,
+    val termMonths: Int,
+    val annualInterestRate: BigDecimal,
+    val paymentType: String = "ANNUITY",
+    val currency: String = "RUB"
 )

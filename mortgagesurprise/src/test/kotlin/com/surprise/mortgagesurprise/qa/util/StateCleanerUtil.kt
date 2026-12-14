@@ -1,5 +1,6 @@
 package com.surprise.mortgagesurprise.qa.util
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import com.mongodb.client.MongoClients
 import org.bson.Document
 import org.testcontainers.containers.ComposeContainer
@@ -12,9 +13,10 @@ import java.net.http.HttpResponse
 import java.nio.charset.StandardCharsets
 import java.sql.DriverManager
 import java.util.Base64
-import java.util.regex.Pattern
 
 object StateCleanerUtil {
+
+    private val objectMapper = ObjectMapper()
 
     fun clean(httpClient: HttpClient, environment: ComposeContainer) {
         cleanPostgres(environment)
@@ -110,7 +112,10 @@ object StateCleanerUtil {
                 .header("Authorization", "Basic $auth")
                 .method("DELETE", HttpRequest.BodyPublishers.noBody())
                 .build()
-            httpClient.send(purgeRequest, HttpResponse.BodyHandlers.ofString())
+            val purgeResponse = httpClient.send(purgeRequest, HttpResponse.BodyHandlers.ofString())
+            check(purgeResponse.statusCode() in 200..299) {
+                "Failed to purge RabbitMQ queue '$name' in vhost '$vhost': HTTP ${purgeResponse.statusCode()}"
+            }
         }
     }
 
@@ -132,19 +137,14 @@ object StateCleanerUtil {
     }
 
     private fun extractVhostAndQueueNames(json: String): List<Pair<String, String>> {
-        val result = mutableListOf<Pair<String, String>>()
-        val pairPattern = Pattern.compile(
-            "\"name\"\\s*:\\s*\"([^\"]+)\"[^}]*?\"vhost\"\\s*:\\s*\"([^\"]+)\"|\"vhost\"\\s*:\\s*\"([^\"]+)\"[^}]*?\"name\"\\s*:\\s*\"([^\"]+)\""
-        )
-        val matcher = pairPattern.matcher(json)
-        while (matcher.find()) {
-            val name = matcher.group(1) ?: matcher.group(4)
-            val vhost = matcher.group(2) ?: matcher.group(3)
-            if (name != null && vhost != null) {
-                result.add(vhost to name)
-            }
+        val root = objectMapper.readTree(json)
+        if (!root.isArray) return emptyList()
+
+        return root.mapNotNull { node ->
+            val vhost = node.path("vhost").asText("").takeIf { it.isNotBlank() }
+            val name = node.path("name").asText("").takeIf { it.isNotBlank() }
+            if (vhost != null && name != null) vhost to name else null
         }
-        return result
     }
 
     private fun urlEncodePathSegment(value: String): String =

@@ -1,9 +1,11 @@
 package com.surprise.mortgagesurprise.qa.util
 
 import com.codeborne.selenide.Configuration
+import com.codeborne.selenide.Selenide.closeWebDriver
 import com.codeborne.selenide.logevents.SelenideLogger
 import com.surprise.mortgagesurprise.qa.config.TestConfig
 import io.qameta.allure.selenide.AllureSelenide
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
@@ -24,6 +26,11 @@ abstract class BaseUiTest {
         if (composeStarted.get()) {
             StateCleanerUtil.clean(httpClient, COMPOSE_CONTAINER)
         }
+    }
+
+    @AfterEach
+    fun closeBrowser() {
+        closeWebDriver()
     }
 
     companion object {
@@ -74,15 +81,18 @@ abstract class BaseUiTest {
                 System.setProperty("ui.base.url", "http://$frontendHost:$frontendPort")
             }
 
+            Configuration.baseUrl = TestConfig.uiBaseUrl
             Configuration.browser = System.getProperty("selenide.browser", "chrome")
             Configuration.browserSize = System.getProperty("selenide.browserSize", "1920x1080")
             Configuration.headless = System.getProperty("selenide.headless", "true").toBoolean()
             Configuration.timeout = TestConfig.TIMEOUT_SECONDS * 1000
+            Configuration.pageLoadTimeout = 15_000
+            Configuration.screenshots = true
 
             if (!SelenideLogger.hasListener("AllureSelenide")) {
                 SelenideLogger.addListener(
                     "AllureSelenide",
-                    AllureSelenide().screenshots(true).savePageSource(false)
+                    AllureSelenide().screenshots(true).savePageSource(true)
                 )
             }
         }
