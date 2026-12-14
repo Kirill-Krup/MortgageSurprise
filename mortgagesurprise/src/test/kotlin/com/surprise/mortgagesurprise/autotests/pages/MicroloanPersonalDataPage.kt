@@ -1,60 +1,65 @@
 package com.surprise.mortgagesurprise.autotests.pages
 
+import com.codeborne.selenide.Condition.visible
 import com.codeborne.selenide.Selectors.byText
 import com.codeborne.selenide.Selenide.`$`
 import io.qameta.allure.Step
 import org.openqa.selenium.By
 
 class MicroloanPersonalDataPage {
-    val nameInput: By = By.cssSelector("input[placeholder='ИВАНОВ ИВАН ИВАНОВИЧ']")
-    val ageInput: By = By.cssSelector("input[placeholder='28']")
-    val countryInput: By = By.cssSelector("input[placeholder='Россия']")
-    val cityInput: By = By.cssSelector("input[placeholder='Москва']")
-    val passportInput: By = By.cssSelector("input[placeholder='4515 123456']")
-    val nextButton: By = byText("Далее")
+    private val nameInput: By = By.cssSelector("input[placeholder='ИВАНОВ ИВАН ИВАНОВИЧ']")
+    private val ageInput: By = By.cssSelector("input[placeholder='28']")
+    private val countryInput: By = By.cssSelector("input[placeholder='Россия']")
+    private val cityInput: By = By.cssSelector("input[placeholder='Москва']")
+    private val passportInput: By = By.cssSelector("input[placeholder='4515 123456']")
+    private val nextButton: By = byText("Далее")
 
-    @Step("Ввод email при регистрации: {email}")
+    @Step("Ввод ФИО: {name}")
     fun fillName(name: String): MicroloanPersonalDataPage {
-        `$`(nameInput).value = name
+        `$`(nameInput).shouldBe(visible).value = name
         return this
     }
 
-    @Step("Ввод пароля при регистрации")
+    @Step("Ввод возраста: {age}")
     fun fillAge(age: Int): MicroloanPersonalDataPage {
-        `$`(ageInput).value = age.toString()
+        `$`(ageInput).shouldBe(visible).value = age.toString()
         return this
     }
 
-    @Step("Повторный ввод пароля")
+    @Step("Ввод страны: {country}")
     fun fillCountry(country: String): MicroloanPersonalDataPage {
-        `$`(countryInput).value = country
+        `$`(countryInput).shouldBe(visible).value = country
         return this
     }
 
-    @Step("Повторный ввод пароля")
+    @Step("Ввод города: {city}")
     fun fillCity(city: String): MicroloanPersonalDataPage {
-        `$`(cityInput).value = city
+        `$`(cityInput).shouldBe(visible).value = city
         return this
     }
 
-    @Step("Повторный ввод пароля")
+    @Step("Ввод серии и номера паспорта")
     fun fillPassportNumber(passportNumber: String): MicroloanPersonalDataPage {
-        `$`(passportInput).value = passportNumber
+        `$`(passportInput).shouldBe(visible).value = passportNumber
         return this
     }
 
-    @Step("Нажатие кнопки 'Зарегистрироваться'")
+    @Step("Переход к паспортным данным")
     fun clickNext(): MicroloanPassportDataPage {
-        `$`(nextButton).click()
+        `$`(nextButton).shouldBe(visible).click()
         return MicroloanPassportDataPage()
     }
 
-    @Step("Нажатие кнопки 'Зарегистрироваться'")
+    @Step("Заполнение персональных данных заявителя")
     fun fillForm(
-        name: String, age: Int, country: String,
-        city: String, passportNumber: String
+        name: String,
+        age: Int,
+        country: String,
+        city: String,
+        passportNumber: String
     ): MicroloanPassportDataPage =
-        fillName(name).fillAge(age)
+        fillName(name)
+            .fillAge(age)
             .fillCountry(country)
             .fillCity(city)
             .fillPassportNumber(passportNumber)

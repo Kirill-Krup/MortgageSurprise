@@ -6,9 +6,9 @@ import io.qameta.allure.Step
 import org.openqa.selenium.By
 
 class UnAuthMainPage {
-    val loginButton: By = byText("Войти")
+    private val loginButton: By = byText("Войти")
 
-    @Step("Click_Login")
+    @Step("Переход на страницу входа")
     fun clickLogin(): LoginPage {
         `$`(loginButton).click()
         return LoginPage()

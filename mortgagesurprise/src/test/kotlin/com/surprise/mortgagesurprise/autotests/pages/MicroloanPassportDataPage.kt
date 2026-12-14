@@ -1,45 +1,49 @@
 package com.surprise.mortgagesurprise.autotests.pages
 
+import com.codeborne.selenide.Condition.visible
 import com.codeborne.selenide.Selectors.byText
 import com.codeborne.selenide.Selenide.`$`
 import io.qameta.allure.Step
 import org.openqa.selenium.By
 
 class MicroloanPassportDataPage {
-    val passportDateInput: By = By.cssSelector("input[type='date']")
-    val codeInput: By = By.cssSelector("input[placeholder='770-001']")
-    val organizationInput: By = By.cssSelector("input[placeholder='ГУ МВД России по г. Москве']")
-    val nextButton: By = byText("Далее")
+    private val passportDateInput: By = By.cssSelector("input[type='date']")
+    private val codeInput: By = By.cssSelector("input[placeholder='770-001']")
+    private val organizationInput: By = By.cssSelector("input[placeholder='ГУ МВД России по г. Москве']")
+    private val nextButton: By = byText("Далее")
 
-    @Step("Ввод email при регистрации: {email}")
+    @Step("Ввод даты выдачи паспорта: {passportDate}")
     fun fillPassportDate(passportDate: String): MicroloanPassportDataPage {
-        `$`(passportDateInput).value = passportDate
+        `$`(passportDateInput).shouldBe(visible).value = passportDate
         return this
     }
 
-    @Step("Ввод пароля при регистрации")
-    fun fillCode(code: Int): MicroloanPassportDataPage {
-        `$`(codeInput).value = code.toString()
+    @Step("Ввод кода подразделения: {code}")
+    fun fillCode(code: String): MicroloanPassportDataPage {
+        `$`(codeInput).shouldBe(visible).value = code
         return this
     }
 
-    @Step("Повторный ввод пароля")
+    @Step("Ввод органа, выдавшего паспорт: {organization}")
     fun fillOrganization(organization: String): MicroloanPassportDataPage {
-        `$`(organizationInput).value = organization
+        `$`(organizationInput).shouldBe(visible).value = organization
         return this
     }
 
-    @Step("Нажатие кнопки 'Зарегистрироваться'")
+    @Step("Переход к подтверждению заявки")
     fun clickNext(): MicroloanApplicationPage {
-        `$`(nextButton).click()
+        `$`(nextButton).shouldBe(visible).click()
         return MicroloanApplicationPage()
     }
 
-    @Step("Нажатие кнопки 'Зарегистрироваться'")
+    @Step("Заполнение паспортных данных заявителя")
     fun fillForm(
-        passportDate: String, code: Int, organization: String
+        passportDate: String,
+        code: String,
+        organization: String
     ): MicroloanApplicationPage =
-        fillPassportDate(passportDate).fillCode(code)
+        fillPassportDate(passportDate)
+            .fillCode(code)
             .fillOrganization(organization)
             .clickNext()
 }

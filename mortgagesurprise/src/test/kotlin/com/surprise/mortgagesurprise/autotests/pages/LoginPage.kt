@@ -1,6 +1,5 @@
 package com.surprise.mortgagesurprise.autotests.pages
 
-import com.codeborne.selenide.Configuration.baseUrl
 import com.codeborne.selenide.Selectors.byText
 import com.codeborne.selenide.Selenide.`$`
 import com.codeborne.selenide.Selenide.open
@@ -8,30 +7,30 @@ import io.qameta.allure.Step
 import org.openqa.selenium.By
 
 class LoginPage {
-    val emailInput: By = By.id("auth-email")
-    val passwordInput: By = By.id("auth-password")
-    val loginButton: By = byText("Войти")
+    private val emailInput: By = By.id("auth-email")
+    private val passwordInput: By = By.id("auth-password")
+    private val loginButton: By = byText("Войти")
 
-    @Step("Fill_Username")
+    @Step("Ввод email при входе: {login}")
     fun fillUsername(login: String): LoginPage {
         `$`(emailInput).value = login
         return this
     }
 
-    @Step("Fill_Password")
+    @Step("Ввод пароля при входе")
     fun fillPassword(password: String): LoginPage {
         `$`(passwordInput).value = password
         return this
     }
 
-    @Step("Click_Login")
+    @Step("Нажатие кнопки 'Войти'")
     fun clickLogin() {
         `$`(loginButton).click()
     }
 
-    @Step("Login")
+    @Step("Авторизация пользователя {login}")
     fun loginToUserAccount(login: String, password: String): UserMainPage {
-        open(baseUrl)
+        open("/")
         fillUsername(login)
             .fillPassword(password)
             .clickLogin()

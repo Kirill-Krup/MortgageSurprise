@@ -134,18 +134,6 @@ class MortgageCalculatorPage {
         return this
     }
 
-    @Step("Verify calculation result is not displayed")
-    fun shouldNotSeeResult(): MortgageCalculatorPage {
-        calculationResult.shouldNotBe(visible)
-        return this
-    }
-
-    @Step("Verify calculate button is visible")
-    fun shouldHaveCalculateButtonVisible(): MortgageCalculatorPage {
-        calculateButton.shouldBe(visible)
-        return this
-    }
-
     @Step("Verify all calculator form controls are visible")
     fun shouldHaveFormControlsVisible(): MortgageCalculatorPage {
         propertyPriceInput.shouldBe(visible)
@@ -160,7 +148,12 @@ class MortgageCalculatorPage {
     }
 
     private fun setInputValue(element: SelenideElement, value: String) {
+        val selectAllModifier = if (System.getProperty("os.name").lowercase().contains("mac")) {
+            Keys.COMMAND
+        } else {
+            Keys.CONTROL
+        }
         element.shouldBe(visible)
-        element.sendKeys(Keys.chord(Keys.CONTROL, "a"), value)
+        element.sendKeys(Keys.chord(selectAllModifier, "a"), value)
     }
 }
