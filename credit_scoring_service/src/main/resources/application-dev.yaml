@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-jwt-secret-key-for-credit-scoring-service-min-256-bits-length!}
